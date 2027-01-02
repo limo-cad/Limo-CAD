@@ -100,6 +100,65 @@ struct Alignment {
     coordinate: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct LinkQuestion {
+    generation: u64,
+    pub id: u32,
+    pub count: usize,
+    pub reading: LinkReading,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum LinkReading {
+    Unavailable,
+    Profile,
+    Dimension,
+    Contact {
+        point: u64,
+        midpoint: bool,
+        ends: Option<[f64; 2]>,
+        fixed: Option<(u64, bool)>,
+        trial: Option<Slide>,
+    },
+}
+
+pub(crate) fn question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<LinkQuestion> {
+    let editor = world.get_resource::<Editor>()?;
+    let stamp = editor.stamp.as_ref()?;
+    if &stamp.owner != owner || stamp.revision != revision || stamp.sketch.is_none() {
+        return None;
+    }
+    let picker = editor.projection.as_ref()?;
+    let item = picker.reviewed()?;
+    let reading = match &item.first_use {
+        _ if item.error.is_some() => LinkReading::Unavailable,
+        Some(usage) if matches!(usage.relation.as_str(), "on_edge" | "midpoint") => {
+            LinkReading::Contact {
+                point: usage.entity,
+                midpoint: usage.relation == "midpoint",
+                ends: usage.end_distances_mm,
+                trial: picker.trial,
+                fixed: usage
+                    .aligned_with_fixed
+                    .as_ref()
+                    .map(|a| (a.point, a.coordinate == "y")),
+            }
+        }
+        Some(_) => LinkReading::Dimension,
+        None => LinkReading::Profile,
+    };
+    Some(LinkQuestion {
+        generation: picker.generation,
+        id: item.id,
+        count: item.constraint_count,
+        reading,
+    })
+}
+
 pub(super) struct Picker {
     generation: u64,
     sources: Vec<Source>,

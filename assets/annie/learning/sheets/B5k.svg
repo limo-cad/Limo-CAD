@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5k · Will it stay in the middle?</title>
+<desc>Two matching pointers touch rails that run from 40 to 52 mm. Predict which pointer can slide. Compare a center guide with a sliding stop using the paper pointer below.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="46" y="48" font-size="15" font-weight="700" fill="white">B5k</text>
+<g font-size="12" font-weight="700">
+<text font-family="Calibri" x="94" y="47" fill="#047464">ANNIE   /   SKETCH LAB</text>
+<text font-family="Calibri" x="510" y="47">LIMO CAD</text>
+</g>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="28" font-weight="700">Will it stay in the middle?</text>
+<text font-family="Calibri" x="37" y="119" font-size="15">A guide must mark the center. Both pointers start there. Is that enough?</text>
+<g font-family="Calibri" font-size="14">
+<rect x="36" y="140" width="540" height="217" rx="9" fill="#ecf3f5"/>
+<g fill="#047464" font-weight="700"><text x="55" y="167">A   /   LIME</text><text x="330" y="167">B   /   PLUM</text></g>
+<g transform="translate(0 0)">
+<path d="M60 223H276M60 215V231M276 215V231" fill="none" stroke="#203b4c" stroke-width="3"/>
+<path d="M96 219V227M132 219V227M204 219V227M240 217V229" stroke="#476477" stroke-width="1.5"/>
+<path d="M168 223V287" stroke="#b44b18" stroke-width="4"/>
+<circle cx="168" cy="223" r="6" fill="white" stroke="#b44b18" stroke-width="3"/>
+<g text-anchor="middle" font-size="13"><text x="60" y="205">40</text><text x="168" y="205">46</text><text x="240" y="205">50</text><text x="276" y="205">52</text></g>
+<text x="56" y="328">I think</text><path d="M126 332H277" stroke="#708d99"/></g>
+<g transform="translate(274 0)">
+<path d="M60 223H276M60 215V231M276 215V231" fill="none" stroke="#203b4c" stroke-width="3"/>
+<path d="M96 219V227M132 219V227M204 219V227M240 217V229" stroke="#476477" stroke-width="1.5"/>
+<path d="M168 223V287" stroke="#b44b18" stroke-width="4"/>
+<circle cx="168" cy="223" r="6" fill="white" stroke="#b44b18" stroke-width="3"/>
+<g text-anchor="middle" font-size="13"><text x="60" y="205">40</text><text x="168" y="205">46</text><text x="240" y="205">50</text><text x="276" y="205">52</text></g>
+<text x="56" y="328">I think</text><path d="M126 332H277" stroke="#708d99"/></g>
+<text x="37" y="382">Hold the ends. Put the paper pointer in the middle.</text>
+<text x="37" y="404">Can it reach 50 and still touch the rail?</text>
+<text x="37" y="440" font-weight="700" fill="#047464">TRY BOTH COPIES   /   SKETCH MILLIMETERS</text>
+<text x="37" y="463">Edit Index mark. In Top, try to slide the meeting point.</text>
+<text x="37" y="485">Edit → Project → References → Review 1. Which rule is there?</text>
+<text x="37" y="511">Lime</text><text x="310" y="511">Plum</text><path d="M75 515H286M350 515H576" stroke="#708d99"/>
+<text x="37" y="545" font-weight="700" fill="#047464">A NEW JOB   /   THE STOP MUST SLIDE</text>
+<text x="37" y="568">The stop goes at 50 today and 42 tomorrow. Which rule helps?</text>
+<text x="37" y="591">Mark both places. Show a move that neither rule allows.</text>
+<path d="M37 617H575" stroke="#708d99"/>
+<path d="M36 641H576" stroke="#738d99" stroke-dasharray="3 4"/>
+<path d="M45 688H170V661L233 702L170 743V716H45Z" fill="#ffeedc" stroke="#8d4219" stroke-width="2"/>
+<path d="M67 702H226" stroke="#b44b18" stroke-width="3"/><circle cx="219" cy="702" r="5" fill="white" stroke="#b44b18" stroke-width="2"/>
+<text x="263" y="680" font-weight="700" fill="#87410f">PAPER POINTER</text>
+<text x="263" y="704">Ask a grown-up to cut it out.</text>
+<text x="263" y="726">Or use the tip of a pencil.</text>
+<text x="37" y="770" font-size="12">Drawings enlarged. One small step on the rail is 2 mm in the sketch.</text>
+</g></g></svg>

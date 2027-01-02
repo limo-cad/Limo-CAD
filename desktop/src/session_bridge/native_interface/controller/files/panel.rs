@@ -618,6 +618,7 @@ pub(crate) fn synchronize(
             None,
             picker,
         )?;
+        // Keep the MCP status and both navigation slots clear of Annie.
         // The document list can use the arrow slots in the narrowest strip.
         let switcher = tabs.len() > 1;
         let scripts_width = 86.;
@@ -628,8 +629,48 @@ pub(crate) fn synchronize(
         let mcp_x = arrows_x - mcp_width;
         let help_width = 72.;
         let help_x = mcp_x - help_width;
+        let annie_x = help_x - 72.;
+        let ask_x = annie_x - 91.;
+        let creative_x = ask_x - 86.;
+        let learn_x = creative_x - 72.;
+
+        // Reserve room for one full tab even when Creative is compact.
         let tabs_x = 68.;
-        let actions_x = help_x;
+        let tab_end = tabs_x + 192.;
+        let enabled = super::super::annie_cloud::enabled(world);
+        let cloud_x = if enabled { learn_x } else { annie_x } - 128.;
+        let cloud = if cloud_x >= tab_end {
+            super::super::annie_cloud::status(world)
+        } else {
+            None
+        };
+        let learn = enabled && learn_x >= tab_end;
+        let actions = enabled && ask_x >= tab_end;
+        let status = if actions {
+            super::super::annie_creative::status(world, owner)
+        } else {
+            None
+        };
+        let compact = creative_x < tab_end;
+        let ask = actions && status.is_none() && super::super::annie::can_ask_here(world, owner);
+        let idea_width = (annie_x - tab_end - 44.).clamp(47., 87.);
+        let idea_x = annie_x - 4. - idea_width;
+        let exit_x = idea_x - 40.;
+        let actions_x = if cloud.is_some() {
+            cloud_x
+        } else if learn {
+            learn_x
+        } else if actions && !compact {
+            creative_x
+        } else if status.is_some() {
+            exit_x
+        } else if ask {
+            ask_x
+        } else {
+            annie_x
+        };
+        // Preserve a neighbour when comparing a workshop copy to the
+        // original. Longer lists still need recognizable names.
         let room = (actions_x - tabs_x - 4.).floor().max(108.);
         let switcher_width = if room < 244. && tabs.len() < 10 {
             32.
@@ -1702,6 +1743,175 @@ pub(crate) fn synchronize(
                 73,
                 None,
                 picker,
+            )?;
+        }
+        let label = if super::super::app_settings::annie_enabled(world) {
+            "Turn Annie off"
+        } else if super::super::annie_cloud::setup_pending(world) {
+            "Cancel Annie setup"
+        } else {
+            "Turn Annie on"
+        };
+        let mut annie = InterfaceControl::button("annie", label);
+        annie.selected = Some(enabled);
+        state.chrome.button(
+            world,
+            camera,
+            "annie-toggle",
+            annie,
+            Some("Annie"),
+            NativeCommand::Annie(super::super::annie::Command::Toggle),
+            node(annie_x, 0., 72., 28.),
+            None,
+            42,
+        )?;
+        if actions {
+            if !compact || status.is_some() {
+                let label = if status.is_some() {
+                    "Turn Annie creative mode off"
+                } else {
+                    "Turn Annie creative mode on"
+                };
+                let mut control = InterfaceControl::button("annie/creative", label);
+                control.selected = Some(status.is_some());
+                state.chrome.button(
+                    world,
+                    camera,
+                    "annie-creative",
+                    control,
+                    Some(if compact { "Exit" } else { "Creative" }),
+                    NativeCommand::Annie(super::super::annie::Command::ToggleCreative),
+                    if compact {
+                        node(exit_x, 0., 36., 28.)
+                    } else {
+                        node(creative_x, 0., 82., 28.)
+                    },
+                    None,
+                    42,
+                )?;
+            }
+            if let Some(status) = status {
+                let resume = matches!(&status, Err("Creative mode is paused here"))
+                    && super::super::annie_creative::resume_motion(world, owner);
+                let explain = matches!(status,Err(reason) if super::super::annie_creative::setback(world,owner).is_some_and(|(_,why)| why==reason))
+                    && super::super::annie::can_ask_here(world, owner);
+                // A draft's old measurements expire on edit. Its source tab is
+                // still safe to visit while that exact document remains open.
+                let source = super::super::annie_creative::draft_source(world, services, owner);
+                let (label, caption, disabled) = match status {
+                    _ if source.is_some() => {
+                        ("Return to source design".into(), "Source".into(), false)
+                    }
+                    Ok((label, caption)) => (label, caption, false),
+                    Err(_) if resume => (
+                        "Back to the model to resume Annie ideas".into(),
+                        "Back to ideas".into(),
+                        false,
+                    ),
+                    Err(reason) if explain => (
+                        format!("Why no ideas? Exit Creative and review. {reason}"),
+                        "Why?".into(),
+                        false,
+                    ),
+                    Err(label) => {
+                        let caption = match label {
+                            "Exploring ideas" => "Exploring",
+                            "Finish the lesson to see ideas" => "Finish lesson",
+                            "Creative mode is paused here" => "Paused",
+                            "Draft open" => "Draft open",
+                            "Ideas opened" => "All opened",
+                            _ => "No ideas",
+                        };
+                        (label.into(), caption.into(), true)
+                    }
+                };
+                let mut control = InterfaceControl::button("annie/creative", label);
+                control.disabled = disabled;
+                state.chrome.button(
+                    world,
+                    camera,
+                    "annie-open-idea",
+                    control,
+                    Some(if idea_width >= 82. || explain {
+                        &caption
+                    } else if resume || source.is_some() {
+                        "Back"
+                    } else if disabled {
+                        "Ideas…"
+                    } else {
+                        "Ideas"
+                    }),
+                    if let Some(tab) = source {
+                        NativeCommand::File(FileCommand::Activate(tab))
+                    } else if explain {
+                        NativeCommand::Annie(super::super::annie::Command::Here(
+                            super::super::annie::Local::ExplainIdeas,
+                        ))
+                    } else if resume {
+                        NativeCommand::Assembly(super::super::assembly::Command::Show(false))
+                    } else {
+                        NativeCommand::Annie(super::super::annie::Command::OpenIdea)
+                    },
+                    node(idea_x, 0., idea_width, 28.),
+                    None,
+                    42,
+                )?;
+            } else if ask {
+                state.chrome.button(
+                    world,
+                    camera,
+                    "annie-here",
+                    InterfaceControl::button("annie", "Ask Annie about this design locally"),
+                    Some("Ask here"),
+                    NativeCommand::Annie(super::super::annie::Command::Here(
+                        super::super::annie::Local::Open,
+                    )),
+                    node(ask_x, 0., 87., 28.),
+                    None,
+                    42,
+                )?;
+            }
+        }
+        if let Some((label, caption, action)) = cloud {
+            let mut control = InterfaceControl::button("annie", label);
+            control.disabled = action.is_none();
+            let command = match action {
+                Some(super::super::annie_cloud::Action::Approve) => {
+                    super::super::annie::Command::CloudApprove
+                }
+                Some(super::super::annie_cloud::Action::Reconnect) => {
+                    super::super::annie::Command::CloudReconnect
+                }
+                _ => super::super::annie::Command::CloudExplain,
+            };
+            state.chrome.button(
+                world,
+                camera,
+                "annie-cloud",
+                control,
+                Some(caption),
+                NativeCommand::Annie(command),
+                node(cloud_x, 0., 124., 28.),
+                None,
+                42,
+            )?;
+        }
+        if learn {
+            state.chrome.button(
+                world,
+                camera,
+                "annie-learn",
+                InterfaceControl::button("annie", "Learn with Annie"),
+                Some("Learn"),
+                NativeCommand::File(FileCommand::OpenExample(
+                    super::super::annie_tutor::recipes()
+                        .next()
+                        .expect("course is nonempty")
+                        .into(),
+                )),
+                node(learn_x, 0., 68., 28.),
+                None,
+                42,
             )?;
         }
         let presence = limo_cad_mcp::desktop_mcp_presence();

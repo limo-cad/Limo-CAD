@@ -424,7 +424,7 @@ pub(super) fn paint(
     let message = if editor.message.is_empty() {
         if let Some(id) = broken {
             let rolled = state.paper_document.as_ref().is_some_and(|(receipt, _)| {
-                history::snapshot(world, receipt)
+                history::for_annie(world, receipt)
                     .is_some_and(|(tree, _)| tree.rollback_index < tree.features.len())
             });
             warning = if rolled {

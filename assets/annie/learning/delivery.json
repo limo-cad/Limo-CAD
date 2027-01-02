@@ -1,0 +1,64 @@
+{
+  "jobs": [
+    {
+      "part": "FitCoupon",
+      "gates": [
+        [
+          9,
+          21
+        ],
+        [
+          21,
+          9
+        ]
+      ],
+      "switch": [
+        "Wide gate",
+        "Tall gate"
+      ]
+    },
+    {
+      "part": "Strip7",
+      "gates": [
+        [
+          12,
+          5
+        ],
+        [
+          8,
+          8
+        ]
+      ],
+      "switch": [
+        "Square gate",
+        "Wide gate"
+      ]
+    }
+  ],
+  "flat": "Flat",
+  "roll": "Rolled",
+  "opening": "Gate   {w} × {h} mm",
+  "end": "End    {w} × {h} mm",
+  "request": "Try a pose to check.",
+  "missing": "Check the end with Measure.",
+  "clears": "{d} mm spare in all",
+  "stops": "{d} mm short",
+  "tight": "no gap",
+  "across": "Width   {gap}",
+  "up": "Height  {gap}",
+  "wide": "Now the gate is 21 mm wide and 9 high. Keep FitCoupon going along X. Will the same pose work when the doorway turns?",
+  "reflect": [
+    "Both spans clear. Which has less room, or are they equal? Share the spare space between the two sides. What could make one side rub?",
+    "One span needs attention. Point to it. Would a roll solve it? For a simple box, check the sketch for Y and the extrusion for Z.",
+    "Both spans need attention. Would fixing just one be enough in this pose? Try a roll. Which changes would you make on a copy?"
+  ],
+  "measured": "My part",
+  "kit": "Kit part",
+  "box_end": "My box   {w} × {h} mm",
+  "read": "Close the book. Measure one whole body. Keep Measure open and return to My part.",
+  "live": [
+    "Send your measured box along X. Flat puts Y across and Z up. Point to the side that might catch. Try each pose. What if we turn the gate?",
+    "Your measured box travels along X. Choose a gate before trying either pose. Would the larger area help? Test both. Can you change just one size?"
+  ],
+  "resume": ["Kit steps", "Kit answer"]
+}

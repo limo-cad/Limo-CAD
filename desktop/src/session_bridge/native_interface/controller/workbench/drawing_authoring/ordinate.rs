@@ -44,6 +44,9 @@ impl Reading {
             "endpoint"
         }
     }
+    pub(crate) fn pair(self) -> String {
+        format!("X {}   Y {}", number(self.delta[0]), number(self.delta[1]))
+    }
 }
 impl Editor {
     pub(super) fn ordinate(&self, state: &Workbench) -> Option<Reading> {
@@ -94,6 +97,16 @@ impl Editor {
             reversed,
         })
     }
+}
+
+pub(crate) fn question(world: &World, owner: &DocumentContext, revision: u64) -> Option<Reading> {
+    let e = world.get_resource::<Editor>()?;
+    let stamp = e.stamp.as_ref()?;
+    if stamp.owner != *owner || stamp.revision != revision || workspace(world) != Workspace::Drawing
+    {
+        return None;
+    }
+    e.ordinate(world.get_resource::<Workbench>()?)
 }
 
 pub(super) fn read_panel(

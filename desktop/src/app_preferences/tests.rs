@@ -35,6 +35,7 @@ fn defaults_do_not_create_files_and_explicit_choices_persist() {
             six_dof_speed: 1.5,
             ui_scale: 1.,
             gpu_stock_removal: true,
+            annie: crate::native_viewport::annie_enabled(),
             kernel: KernelPreference::Occt,
         }
     );
@@ -47,12 +48,14 @@ fn defaults_do_not_create_files_and_explicit_choices_persist() {
             theme: Some(ThemePreference::Dark),
             locale: Some(Locale::Es),
             six_dof_speed: Some(2.25),
+            annie: Some(true),
             ..Default::default()
         })
         .unwrap();
     assert_eq!(imported.theme, Some(ThemePreference::Dark));
     assert_eq!(imported.locale, Some(Locale::Es));
     assert_eq!(imported.six_dof_speed, Some(2.25));
+    assert!(imported.effective(Locale::En).annie);
     assert_eq!(fixture.0.read().unwrap(), imported);
 }
 

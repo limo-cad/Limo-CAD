@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2k · Send the right stop</title>
+<desc>Two rectangles in Top view. The first runs from X zero to 27 and Y zero to 25. The second runs from X 36 to 61 and Y 12 to 39. Each has a highlighted 27 mm edge. Pick a stop for a partner, then check the returned file.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="45" y="48" font-size="15" font-weight="700" fill="white">A2k</text>
+<text font-family="Calibri" x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   SHARING A DESIGN</text>
+<text font-family="Calibri" x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text font-family="Calibri" x="36" y="88" font-size="29" font-weight="700">Send the right stop</text>
+<text font-family="Calibri" x="36" y="115" font-size="14">“I need one stop. Please send the one with a 27 mm edge.”</text>
+<text font-family="Calibri" x="36" y="135" font-size="14">Point to the edge. Could a partner point somewhere else and still be right?</text>
+<rect x="36" y="155" width="352" height="252" rx="7" fill="#f0f5f7"/>
+<path d="M58 188V378H368M53 194l5-8 5 8M360 373l8 5-8 5" fill="none" stroke="#506774" stroke-width="1.2"/>
+<path d="M58 253H193V378H58ZM238 183H363V318H238Z" stroke="#182f3d" stroke-width="1.5" fill="#fff"/>
+<path d="M58 253H193M363 183V318" stroke="#047464" stroke-width="4"/>
+<path d="M58 183H358M238 318V378M193 378v6M363 318v60M58 318H238" stroke="#526878" stroke-dasharray="3 3" fill="none"/>
+<g fill="#182f3d">
+<circle cx="58" cy="253" r="4"/><circle cx="193" cy="253" r="4"/><circle cx="363" cy="183" r="4"/><circle cx="363" cy="318" r="4"/>
+</g>
+<g font-size="12">
+<text font-family="Calibri" x="69" y="175">Y</text><text font-family="Calibri" x="373" y="381">X</text>
+<text font-family="Calibri" x="41" y="187">39</text><text font-family="Calibri" x="41" y="257">25</text><text font-family="Calibri" x="41" y="322">12</text>
+<text font-family="Calibri" x="54" y="395">0</text><text font-family="Calibri" x="187" y="395">27</text><text font-family="Calibri" x="232" y="395">36</text><text font-family="Calibri" x="357" y="395">61</text>
+<text font-family="Calibri" x="119" y="305" font-size="19" font-weight="700">A</text>
+<text font-family="Calibri" x="279" y="255" font-size="19" font-weight="700">B</text>
+<text font-family="Calibri" x="102" y="270" fill="#047464" font-weight="700">27 mm</text>
+<text font-family="Calibri" x="316" y="252" fill="#047464" font-weight="700">27 mm</text>
+<text font-family="Calibri" x="408" y="174" font-weight="700" fill="#047464">1   ASK FOR A CLUE</text>
+<text font-family="Calibri" x="408" y="198">“My long edge runs up</text><text font-family="Calibri" x="408" y="215">the page. Both ends</text><text font-family="Calibri" x="408" y="232">have X equal to 61.”</text>
+<text font-family="Calibri" x="408" y="261">Trace it. Circle both dots.</text><text font-family="Calibri" x="408" y="278">Tell a partner which</text><text font-family="Calibri" x="408" y="295">number changes.</text>
+<text font-family="Calibri" x="408" y="331" font-weight="700" fill="#047464">READING THE MAP</text>
+<text font-family="Calibri" x="408" y="355">Top view in millimetres.</text><text font-family="Calibri" x="408" y="372">Both top faces are at</text><text font-family="Calibri" x="408" y="389">Z equal to 10 mm.</text>
+</g>
+<text font-family="Calibri" x="36" y="440" font-size="13" font-weight="700" fill="#047464">2   TRY IT IN TWOSTOPS</text>
+<g font-size="13">
+<text font-family="Calibri" x="36" y="463">Choose Top and Fit. Open Assembly. Pick the copy by name. Under File choose Export</text>
+<text font-family="Calibri" x="36" y="481">Selected Body as STEP. Check the count and the two points. Would you send this file?</text>
+<text font-family="Calibri" x="36" y="512">I picked</text><text font-family="Calibri" x="193" y="512">First dot</text><text font-family="Calibri" x="387" y="512">Other dot</text>
+<path d="M89 514H174 M248 514H368 M449 514H576" stroke="#647886"/>
+<text font-family="Calibri" x="36" y="551" font-weight="700" fill="#047464">3   TRADE JOBS</text>
+<text font-family="Calibri" x="36" y="574">A partner asks for both stops. Cancel. Try Export All Bodies, then Next copy. Save a fresh</text>
+<text font-family="Calibri" x="36" y="592">STEP file with an adult. Import it in a new tab. Can one Browser row hold both stops?</text>
+<text font-family="Calibri" x="36" y="620">Pieces I see</text><text font-family="Calibri" x="206" y="620">Rows in Bodies</text><text font-family="Calibri" x="405" y="620">Edge I measured</text>
+<path d="M113 622H187 M299 622H385 M509 622H576" stroke="#647886"/>
+<rect x="36" y="649" width="540" height="101" rx="7" fill="#e8f4ef"/>
+<text font-family="Calibri" x="52" y="672" font-weight="700" fill="#046350">NEW ORDER   /   QUARTERTURN</text>
+<text font-family="Calibri" x="52" y="695">A partner wants the plate with its hole centred at X 15, Y 10. Both holes have</text>
+<text font-family="Calibri" x="52" y="713">diameter 6.3 mm. Point first. How would you catch a copy that has the right</text>
+<text font-family="Calibri" x="52" y="731">hole in the wrong place? You can check and cancel without saving.</text>
+</g></g></svg>

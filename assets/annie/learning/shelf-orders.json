@@ -1,0 +1,18 @@
+{
+  "widths": [27, 29, 28],
+  "cupboards": [
+    { "name": "Atlas", "book": 22, "door": 24 },
+    { "name": "Pocket", "book": 20, "door": 22 }
+  ],
+  "ask": [
+    "will this fit {name}", "does this fit {name}", "will this fit in {name}",
+    "will it fit {name}", "does it fit {name}", "will my shelf fit {name}",
+    "will this shelf fit {name}", "will the door close in {name}",
+    "check the {name} shelf", "what about {name}", "{name} cupboard"
+  ],
+  "both": [
+    "can one shelf fit both cupboards", "can one shelf fit both",
+    "could one depth work for both", "will this fit both cupboards",
+    "will this fit atlas and pocket", "will this fit pocket and atlas"
+  ]
+}

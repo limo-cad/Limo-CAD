@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>D1f · Which hinge will fit?</title>
+<desc>Two side views at 45 degrees. A moves the pin 13 millimetres sideways. B lifts the arm 9 millimetres on the original pin line. Match the edge of a card to the height marks to try a lid.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">D1f</text>
+<text font-family="Calibri, sans-serif" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   THE MOTION SHOP</text>
+<text font-family="Calibri, sans-serif" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Which hinge will fit?</text>
+<text font-family="Calibri, sans-serif" x="36" y="123" font-size="16">Keep the quarter turn. Leave at least 0.5 mm</text>
+<text font-family="Calibri, sans-serif" x="36" y="145" font-size="16">between the arm and the post, and under the lid.</text>
+<path d="M36 164H576" stroke="#91ACB5"/>
+<g font-size="14" font-weight="700" fill="#047464">
+<text font-family="Calibri, sans-serif" x="38" y="190">A   /   SIDE SHIFT</text>
+<text font-family="Calibri, sans-serif" x="322" y="190">B   /   ALONG THE PIN</text>
+</g>
+<g font-size="14">
+<text font-family="Calibri, sans-serif" x="38" y="213">Move the pin 13 mm.</text>
+<text font-family="Calibri, sans-serif" x="322" y="213">Lift 9 mm on the old pin line.</text>
+</g>
+<g font-size="14" fill="#182F3D">
+<text font-family="Calibri, sans-serif" x="38" y="234">Arm top at 8 mm.</text>
+<text font-family="Calibri, sans-serif" x="322" y="234">Arm top at 17 mm.</text>
+</g>
+<path d="M36 397H576" stroke="#364E59" stroke-width="1.7"/>
+<path d="M36 281.8H576 M36 320.2H576" stroke="#586D7B" stroke-width="1.2" stroke-dasharray="4 4"/>
+<g stroke="#AF5312" fill="#FFE4BF" stroke-width="1.5">
+<rect x="206.56" y="345.8" width="72.41" height="51.2"/>
+<rect x="403.36" y="345.8" width="72.41" height="51.2"/>
+</g>
+<g stroke="#047464" fill="#E3F4EF" stroke-width="1.5">
+<rect x="47.2" y="345.8" width="153.6" height="51.2"/>
+<rect x="327.2" y="288.2" width="153.6" height="51.2"/>
+</g>
+<path d="M60 332V397 M340 269V397" stroke="#154C5D" stroke-dasharray="7 3 1 3" stroke-width="1.6"/>
+<g font-size="13" font-weight="700">
+<text font-family="Calibri, sans-serif" x="104" y="376" fill="#045C53">ARM</text>
+<text font-family="Calibri, sans-serif" x="223" y="376" fill="#863C0F">POST</text>
+<text font-family="Calibri, sans-serif" x="381" y="318" fill="#045C53">ARM</text>
+<text font-family="Calibri, sans-serif" x="420" y="376" fill="#863C0F">POST</text>
+<text font-family="Calibri, sans-serif" x="514" y="274">18 mm</text>
+<text font-family="Calibri, sans-serif" x="514" y="313">12 mm</text>
+<text font-family="Calibri, sans-serif" x="514" y="388">0 mm</text>
+</g>
+<text font-family="Calibri, sans-serif" x="38" y="425" font-size="13">Side views at 45 degrees. The dashed lines show lid heights.</text>
+<path d="M36 450H576" stroke="#91ACB5"/>
+<text font-family="Calibri, sans-serif" x="36" y="481" fill="#047464" font-size="14" font-weight="700">FIRST ORDER   /   LOW LID</text>
+<g font-size="16">
+<text font-family="Calibri, sans-serif" x="36" y="507">You can move the pin. Which would you try?</text>
+<text font-family="Calibri, sans-serif" x="36" y="529">Lower a card to 12 mm. Point to the tight spot.</text>
+<text font-family="Calibri, sans-serif" x="36" y="566">My pick</text>
+<text font-family="Calibri, sans-serif" x="178" y="566">My reason</text>
+</g>
+<path d="M113 569H156 M272 569H574" stroke="#586D7B"/>
+<path d="M36 598H576" stroke="#91ACB5"/>
+<text font-family="Calibri, sans-serif" x="36" y="632" fill="#047464" font-size="14" font-weight="700">NEW ORDER   /   SAME HOLE</text>
+<g font-size="16">
+<text font-family="Calibri, sans-serif" x="36" y="659">Raise the lid to 18 mm. Use the old pin hole.</text>
+<text font-family="Calibri, sans-serif" x="36" y="681">Would you switch? Show what changed.</text>
+<text font-family="Calibri, sans-serif" x="36" y="718">My pick</text>
+<text font-family="Calibri, sans-serif" x="178" y="718">My reason</text>
+</g>
+<path d="M113 721H156 M272 721H574" stroke="#586D7B"/>
+<text font-family="Calibri, sans-serif" x="36" y="751" font-size="13" font-weight="700">What if the old hole AND the low lid must stay?</text>
+</g>
+</svg>

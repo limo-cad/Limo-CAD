@@ -413,6 +413,7 @@ struct BodyMeshCache {
 }
 
 struct BodyEdgeMetadata {
+    local_aabb: Option<(Vec3, Vec3)>,
     local_bounds: Option<(Vec3, f32)>,
     sides: Vec<[Option<EdgeSideFace>; 2]>,
     face_boundaries: HashMap<u64, Arc<Vec<(Vec3, Vec3)>>>,
@@ -451,6 +452,7 @@ impl ModelEdgeCache {
                 (
                     body.id.0,
                     Arc::new(BodyEdgeMetadata {
+                        local_aabb,
                         local_bounds: local_aabb.map(|(min, max)| {
                             let half = (max - min) * 0.5;
                             (min + half, half.length().max(1.0e-5))
@@ -5188,6 +5190,60 @@ pub(crate) fn interface_geometry(world: &World) -> super::ViewportGeometry<'_> {
         finished_sketches: &model.document.finished_sketches,
         instance_body_poses: &model.instance_body_poses,
     }
+}
+
+pub(crate) fn set_annie_enabled(world: &mut World, enabled: bool) {
+    viewport_renderer::set_annie_enabled(world, enabled);
+}
+
+pub(crate) fn annie_enabled() -> bool {
+    std::env::var_os("LIMO_CAD_ANNIE_PREVIEW").as_deref() == Some(std::ffi::OsStr::new("1"))
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum AnnieExpression {
+    #[default]
+    Rest,
+    Question,
+    Curious,
+    Encourage,
+    Explain,
+}
+
+/// A current finding can guide the viewport presence without changing selection.
+#[derive(Resource, PartialEq)]
+pub(crate) struct AnnieTarget {
+    pub document: String,
+    pub measure_focus: Option<Vec3>,
+    pub portrait: Option<Rect>,
+    pub body_id: Option<u64>,
+    pub teaching: bool,
+    pub answering_edit: bool,
+    pub viseme: Option<u8>,
+    pub expression: AnnieExpression,
+}
+
+pub(crate) fn annie_review_visible(world: &World, document: &str, body_id: Option<u64>) -> bool {
+    let Some(model) = world.get_resource::<ModelResource>() else {
+        return false;
+    };
+    let view = &world.resource::<PresentationResource>().0;
+    let scene = &model.document.scene;
+    model.session_id == document
+        && view.mode == ViewportMode::Solid
+        && !model.transient_model
+        && !section_view::active(world)
+        && model.document.active_sketch.is_none()
+        && body_id.is_none_or(|target| {
+            scene.errors.is_empty()
+                && scene.bodies.iter().any(|body| {
+                    let id = body.id.0;
+                    target == id
+                        && !view.hidden_body_ids.contains(&id)
+                        && !view.ghosted_body_ids.contains(&id)
+                        && !visible_body_occurrences(model, id).is_empty()
+                })
+        })
 }
 
 /// Borrow cached source-definition bounds without scanning or cloning geometry.

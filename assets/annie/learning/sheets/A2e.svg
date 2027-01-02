@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2e · Did the hole shrink?</title>
+<desc>A circle and an oval show one rim from two angles. A round card with two dots can be turned sideways. Predict the distance between the dots, then compare Latch and Corner in CAD.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">A2e</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   VIEW AND MEASURE</text>
+<text x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Did the hole shrink?</text>
+<g font-size="16">
+<text x="36" y="125">One rim. Two views. Should we make the hole bigger?</text>
+<path d="M36 145H576" stroke="#AABEC4"/>
+<text x="36" y="172" font-size="12" fill="#047464" font-weight="700">1   /   POINT TO THE SAME TWO DOTS</text>
+<g stroke="#173B4E" stroke-width="2.5" fill="#EAF4F6">
+<circle cx="112" cy="257" r="58"/><ellipse cx="251" cy="257" rx="29" ry="58"/>
+</g>
+<path d="M54 257H170M222 257H280" stroke="#A74B1E" stroke-width="1.6" stroke-dasharray="4 4"/>
+<g fill="#AD4317">
+<circle cx="54" cy="257" r="5"/><circle cx="170" cy="257" r="5"/>
+<circle cx="222" cy="257" r="5"/><circle cx="280" cy="257" r="5"/>
+</g>
+<text x="87" y="344">Face on</text><text x="230" y="344">Tilted</text>
+<text x="318" y="211">Tilt the card below.</text>
+<text x="318" y="232">What looks shorter?</text>
+<text x="318" y="271">Measure the Latch rim.</text>
+<text x="318" y="292">Guess before you tilt.</text>
+<text x="318" y="333">Diameter</text><text x="460" y="333">to</text><text x="549" y="333">mm</text>
+<path d="M401 335H452M487 335H541" stroke="#486571" fill="none"/>
+<path d="M36 369H576" stroke="#AABEC4"/>
+<text x="36" y="397" font-size="12" fill="#047464" font-weight="700">2   /   TWO DIFFERENT PLATES</text>
+<text x="36" y="427">A pin is 7 mm across. Which opening is wider?</text>
+<text x="36" y="449">Zoom to make the rims look alike. How can you tell?</text>
+<text x="36" y="487">Latch</text><text x="168" y="487">mm</text>
+<text x="232" y="487">Corner</text><text x="368" y="487">mm</text>
+<text x="435" y="487">I’d try</text>
+<path d="M90 489H161M296 489H361M485 489H575" stroke="#486571"/>
+<path d="M36 520H576" stroke="#486571" stroke-dasharray="5 5"/>
+<text x="36" y="556" font-size="12" fill="#047464" font-weight="700">CARD   /   TURN WITHOUT BENDING</text>
+<text x="36" y="590">Ask a grown-up to cut on</text>
+<text x="36" y="612">the dashes. Keep the middle.</text>
+<text x="36" y="652">Hold the top and bottom.</text>
+<text x="36" y="674">Can the dots seem to touch?</text>
+<text x="36" y="714">No paper? Make a ring with</text>
+<text x="36" y="736">your fingers. Move your head.</text>
+<circle cx="460" cy="646" r="105" stroke="#486571" stroke-dasharray="6 5" stroke-width="1.5" fill="none"/>
+<circle cx="460" cy="646" r="80" fill="#EAF4F6" stroke="#173B4E" stroke-width="3"/>
+<circle cx="460" cy="646" r="55" fill="white" stroke="#173B4E" stroke-width="2"/>
+<path d="M380 646H540" stroke="#A74B1E" stroke-width="1.6" stroke-dasharray="5 4"/>
+<circle cx="380" cy="646" r="7" fill="#AD4317"/><circle cx="540" cy="646" r="7" fill="#AD4317"/>
+</g></g></svg>

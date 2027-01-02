@@ -1,0 +1,337 @@
+{
+  "schema": 1,
+  "owner": "Limo CAD",
+  "scope": "Annie content studio",
+  "pathBase": "repository-root",
+  "humanMade": {
+    "intake": "assets/annie/human-made/README.md",
+    "assets": []
+  },
+  "assets": [
+    {
+      "id": "character-board",
+      "path": "assets/annie/reference/character-board.png",
+      "role": "visual-master",
+      "provenance": {
+        "origin": "imagegen",
+        "derivedFrom": []
+      },
+      "review": {
+        "state": "approved-visual",
+        "reviewer": "project operator",
+        "scope": "exact approved image"
+      },
+      "bytes": 2419744,
+      "sha256": "16dbbbf5341314cbbe39bd7c05d05ab19ba144a245610cbd30a26775fa93c420"
+    },
+    {
+      "id": "character-sprite",
+      "path": "assets/annie/reference/annie-sprite.png",
+      "role": "visual-master",
+      "provenance": {
+        "origin": "imagegen",
+        "derivedFrom": [
+          "assets/annie/reference/character-board.png"
+        ]
+      },
+      "review": {
+        "state": "approved-visual",
+        "reviewer": "project operator",
+        "scope": "exact approved image"
+      },
+      "bytes": 1620785,
+      "sha256": "0164802a7698d4536cf1d16b66ac12c09daa5904e0c91fc07fe2ce6829930c8b"
+    },
+    {
+      "id": "sprite-atlas",
+      "path": "assets/annie/studio/2d/annie-atlas.png",
+      "role": "game-2d",
+      "provenance": {
+        "origin": "studio-export",
+        "derivedFrom": [
+          "assets/annie/reference/annie-sprite.png"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 455020,
+      "sha256": "17064e2b8704fede5cebbd4d87674026cd394ef4651c45e4097c27dc2e07a20a"
+    },
+    {
+      "id": "sprite-atlas-metadata",
+      "path": "assets/annie/studio/2d/annie-atlas.json",
+      "role": "game-2d-metadata",
+      "digestInput": "UTF-8 with LF line endings",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/studio/2d/annie-atlas.png"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 1850,
+      "sha256": "89b0772b85582a2942573d1a9afcf16c114562025b959b032326765b339d36a6"
+    },
+    {
+      "id": "game-mesh",
+      "path": "assets/annie/studio/3d/annie.glb",
+      "role": "game-3d",
+      "provenance": {
+        "origin": "studio-export",
+        "derivedFrom": [
+          "assets/annie/reference/annie.glb",
+          "assets/annie/reference/character-board.png"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 646768,
+      "sha256": "0de5b92ed010aaf5bb34fd73429db6282b74e93d61b4204f775e9192fdbf51cd"
+    },
+    {
+      "id": "weighted-step",
+      "path": "assets/annie/studio/audio/weighted-step.wav",
+      "role": "cue",
+      "provenance": {
+        "origin": "procedural-audio",
+        "derivedFrom": [
+          "assets/annie/reference/weighted-step.wav"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 22094,
+      "sha256": "594faf0ddbacc4c7f92cbd20701483aded24deb81427538560b7e004e4b18bbe"
+    },
+    {
+      "id": "check-ready",
+      "path": "assets/annie/studio/audio/check-ready.wav",
+      "role": "cue",
+      "provenance": {
+        "origin": "procedural-audio",
+        "derivedFrom": [
+          "docs/agentic/annie-concepts/make-prototypes.py"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 26504,
+      "sha256": "35f2d33e22587445e9defe1715555a9dbb243ee631ffddc8fbd76c1ed5dcc066"
+    },
+    {
+      "id": "lesson-opened",
+      "path": "assets/annie/studio/audio/lesson-opened.wav",
+      "role": "cue",
+      "provenance": {
+        "origin": "procedural-audio",
+        "derivedFrom": [
+          "docs/agentic/annie-concepts/make-prototypes.py"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 34442,
+      "sha256": "8b7b000dce7722c73de925197fd4b21f2f15651d99b2bef3a4a95454e9e9ef6e"
+    },
+    {
+      "id": "check-passed",
+      "path": "assets/annie/studio/audio/check-passed.wav",
+      "role": "cue",
+      "provenance": {
+        "origin": "procedural-audio",
+        "derivedFrom": [
+          "docs/agentic/annie-concepts/make-prototypes.py"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 37088,
+      "sha256": "b51a231660cd469c6cf543123058b2bf2ca727c7967d1ca35b80533d5b97cb21"
+    },
+    {
+      "id": "box-width-before",
+      "path": "assets/annie/studio/examples/box-width/box-width-before.png",
+      "role": "example-still",
+      "provenance": {
+        "origin": "illustrated-simulation",
+        "derivedFrom": [
+          "assets/annie/reference/annie-sprite.png",
+          "examples/scripts/compose-box.limo.jsonc"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 88376,
+      "sha256": "6fdd01b2caf5f517a6ea6a73b814c4e0b1e3ee5a5da226f0b340269a31a24741"
+    },
+    {
+      "id": "box-width-after",
+      "path": "assets/annie/studio/examples/box-width/box-width-after.png",
+      "role": "example-still",
+      "provenance": {
+        "origin": "illustrated-simulation",
+        "derivedFrom": [
+          "assets/annie/reference/annie-sprite.png",
+          "examples/scripts/compose-box.limo.jsonc"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 87837,
+      "sha256": "719c861e3ba35744c1b4884e473cc39ef28b57cc7d87b228f982ff4f82042f7b"
+    },
+    {
+      "id": "box-width-gif",
+      "path": "assets/annie/studio/examples/box-width/box-width.gif",
+      "role": "example-gif",
+      "provenance": {
+        "origin": "illustrated-simulation",
+        "derivedFrom": [
+          "assets/annie/reference/annie-sprite.png",
+          "examples/scripts/compose-box.limo.jsonc"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 753252,
+      "sha256": "9157326916f03a9d8bd13e1373ba9652419616eef5802e9fbbf22ad2aa0f9a24"
+    },
+    {
+      "id": "box-width-cues",
+      "path": "assets/annie/studio/examples/box-width/box-width-cues.wav",
+      "role": "example-audio",
+      "provenance": {
+        "origin": "procedural-mix",
+        "derivedFrom": [
+          "assets/annie/studio/audio/check-ready.wav",
+          "assets/annie/studio/audio/weighted-step.wav",
+          "assets/annie/studio/audio/check-passed.wav"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 635084,
+      "sha256": "ea7bf4965354becc80b51cbe7a5108448448db2e0bb3990e874aee2917854825"
+    },
+    {
+      "id": "box-width-video",
+      "path": "assets/annie/studio/examples/box-width/box-width.webm",
+      "role": "example-video",
+      "provenance": {
+        "origin": "illustrated-simulation",
+        "derivedFrom": [
+          "assets/annie/reference/annie-sprite.png",
+          "examples/scripts/compose-box.limo.jsonc",
+          "assets/annie/studio/examples/box-width/box-width-cues.wav"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 241633,
+      "sha256": "6c7db872ae499acb651cfb7240e262b22cd28c6924932624171adb436e83f568"
+    },
+    {
+      "id": "persona-json",
+      "path": "assets/annie/persona/annie-card.json",
+      "role": "persona-rehearsal",
+      "digestInput": "UTF-8 with LF line endings",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/persona/profile.json",
+          "assets/annie/persona/engineering.md",
+          "assets/annie/persona/cases.json"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 11616,
+      "sha256": "c1016495ae4aa32355d4245667b023eff52886d507a526d689144d2380a1772b"
+    },
+    {
+      "id": "persona-png",
+      "path": "assets/annie/persona/annie-card.png",
+      "role": "persona-rehearsal",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/persona/profile.json",
+          "assets/annie/persona/engineering.md",
+          "assets/annie/persona/cases.json",
+          "assets/annie/reference/annie-sprite.png"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 1636291,
+      "sha256": "3acdae56091fb7bc801dd5d3a083055b825bfcc0e8ea2cdbb54cd1ee44e89ec6"
+    },
+    {
+      "id": "persona-workbench",
+      "path": "assets/annie/persona/workbench.html",
+      "role": "persona-rehearsal",
+      "digestInput": "UTF-8 with LF line endings",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/persona/cases.json"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 9523,
+      "sha256": "cd32b5d04d635d20966709fdf20b77919999770359b69a9834a48568e51896f0"
+    },
+    {
+      "id": "box-width-mp4",
+      "path": "assets/annie/studio/examples/box-width/box-width.mp4",
+      "role": "example-video",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/reference/annie-sprite.png",
+          "examples/scripts/compose-box.limo.jsonc",
+          "assets/annie/studio/examples/box-width/box-width-cues.wav"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 197530,
+      "sha256": "30c74610a1d605be90f32c44a610399e5f26b406fd850c72f345a5bee76a0c08"
+    },
+    {
+      "id": "box-width-captions",
+      "path": "assets/annie/studio/examples/box-width/box-width.vtt",
+      "role": "example-captions",
+      "digestInput": "UTF-8 with LF line endings",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/studio/examples/box-width/box-width.mp4"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 278,
+      "sha256": "238e4060b415fa2509784c221b34d5ca9fbb1fa573834386f657d3b8c0b61bc5"
+    }
+  ]
+}

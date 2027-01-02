@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3q · Where does Top go?</title>
+<desc>Place the two view cards over the crosses on a first angle order. Predict which one belongs at each mark. Change the order to third angle and try again.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">C3q</text>
+<g font-size="12" font-weight="700"><text font-family="Calibri" x="94" y="47" fill="#047464">ANNIE   /   THE DRAWING OFFICE</text><text font-family="Calibri" x="510" y="47">LIMO CAD</text></g>
+<text x="36" y="92" font-family="Corbel, sans-serif" font-size="30" font-weight="700">Where does Top go?</text>
+<g font-size="15">
+<text font-family="Calibri" x="36" y="119">You looked down to see the hole. The shop wants first angle.</text>
+<text font-family="Calibri" x="36" y="140">Point to a cross for that picture. What made you choose it?</text>
+</g>
+<rect x="36" y="164" width="246" height="330" rx="5" fill="#F0F5F6"/>
+<text font-family="Calibri" x="51" y="187" font-size="12" font-weight="700" fill="#047464">ORDER A    /    FIRST ANGLE</text>
+<g stroke="#91ACB5" stroke-dasharray="4 3" fill="none">
+<path d="M158 199V430M46 246H258M46 386H258"/>
+</g>
+<path d="M150 246H166M158 238V254M150 386H166M158 378V394" stroke="#182F3D" stroke-width="2"/>
+<g font-size="13"><text font-family="Calibri" x="45" y="237">Y 50</text><text font-family="Calibri" x="45" y="377">Y 120</text></g>
+<path d="M162 468H282V494H162Z" fill="#D1E3E8"/>
+<text font-family="Calibri" x="173" y="485" font-size="11" font-weight="700">KEEP TITLE CLEAR</text>
+<g font-size="13" font-weight="700" fill="#047464"><text font-family="Calibri" x="306" y="186">01   TRY THE CARDS</text><text font-family="Calibri" x="306" y="315">02   CHECK IN TWOSCALES</text><text font-family="Calibri" x="306" y="443">03   YOUR CALL</text></g>
+<g font-size="14">
+<text font-family="Calibri" x="306" y="210">Put one picture at each cross.</text>
+<text font-family="Calibri" x="306" y="230">Keep the names upright.</text>
+<text font-family="Calibri" x="306" y="255">A partner says “They both fit.</text>
+<text font-family="Calibri" x="306" y="275">Either way works.” Do you agree?</text>
+<text font-family="Calibri" x="306" y="339">In Drawing choose On paper.</text>
+<text font-family="Calibri" x="306" y="359">Read the title box.</text>
+<text font-family="Calibri" x="306" y="384">Choose Try swap. Find the hole’s</text>
+<text font-family="Calibri" x="306" y="404">new place. Has the part changed?</text>
+<text font-family="Calibri" x="306" y="466">Keep it or trade places?</text>
+<text font-family="Calibri" x="306" y="486">Show your partner why.</text>
+</g>
+<rect x="36" y="512" width="540" height="84" rx="6" fill="#FDF1E3"/>
+<text font-family="Calibri" x="50" y="535" font-size="13" fill="#924310" font-weight="700">ORDER B    /    THIRD ANGLE</text>
+<g font-size="14">
+<text font-family="Calibri" x="50" y="556">A new shop wants third angle. Place both cards again.</text>
+<text font-family="Calibri" x="50" y="576">Now imagine Top drawn smaller. Would you put it somewhere else?</text>
+</g>
+<path d="M25 614H587" stroke="#78919A" stroke-dasharray="5 4"/>
+<text font-family="Calibri" x="36" y="635" font-size="12" font-weight="700" fill="#047464">VIEW CARDS    /    AN ADULT CAN CUT ON THE DASHES</text>
+<path d="M44 652H164V732H44ZM225 684H285V700H225Z" fill="#E4F2EF" stroke="#047464" stroke-width="1.6"/>
+<circle cx="104" cy="692" r="12.6" fill="white" stroke="#047464" stroke-width="1.6"/>
+<path d="M98 692H110M104 686V698M249 692H261M255 686V698" stroke="#A34617" stroke-width="1.6"/>
+<path d="M40 648H168V758H40ZM221 680H289V726H221Z" stroke="#182F3D" fill="none" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="13" font-weight="700"><text font-family="Calibri" x="104" y="750">Top   2 : 1</text><text font-family="Calibri" x="255" y="718" textLength="59">Front  1 : 1</text></g>
+<g font-size="13"><text font-family="Calibri" x="329" y="674">Match the crosses. Y is in mm.</text><text font-family="Calibri" x="329" y="695">Leave room for both names.</text><text font-family="Calibri" x="329" y="724">Cards show relative sizes.</text><text font-family="Calibri" x="329" y="744">Use CAD for dimensions.</text></g>
+</g>
+</svg>

@@ -6,7 +6,7 @@ use model::{Draft, Selection};
 mod model;
 mod panel;
 mod paper;
-use paper::Review as PaperCheck;
+pub(crate) use paper::{number as paper_number, pair as paper_size, Review as PaperCheck};
 
 pub(crate) fn edits_view(world: &World, cmd: &Command) -> bool {
     match cmd {
@@ -43,6 +43,22 @@ pub(super) fn preview_order(
     Ok(())
 }
 
+pub(crate) fn on_paper(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<PaperCheck> {
+    let editor = world.get_resource::<Editor>()?;
+    if editor.owner.as_ref() != Some(owner)
+        || editor.revision != revision
+        || workspace(world) != Workspace::Drawing
+        || drawing_authoring::owns_panel(world)
+    {
+        return None;
+    }
+    let index = editor.paper_view?;
+    editor.reading.filter(|r| r.index == index)
+}
 mod tables;
 #[cfg(test)]
 mod tests;
@@ -687,7 +703,11 @@ pub(super) fn synchronize(
                 PaperCheck::read(world, &editor, state, index).ok_or("Select a sheet to review")?;
             editor.reading = Some(reading);
             reading.mark(world, camera, state, &mut editor.widgets);
-            paper::paint(world, camera, &mut editor, reading, height, side)
+            if annie::answering_paper(world) {
+                Ok(())
+            } else {
+                paper::paint(world, camera, &mut editor, reading, height, side)
+            }
         } else {
             panel::paint(world, camera, &mut editor, height, side, state)
         }

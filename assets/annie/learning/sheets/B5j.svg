@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5j · The line is back. Is the tab?</title>
+<desc>A line belongs to an earlier sketch. Another sketch borrows it to close a rectangle. An extrusion needs that closed region. Two fault cards ask where to look first.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="46" y="48" font-size="15" font-weight="700" fill="white">B5j</text>
+<g font-size="12" font-weight="700">
+<text font-family="Calibri" x="94" y="47" fill="#047464">ANNIE   /   REPAIR SHOP</text>
+<text font-family="Calibri" x="510" y="47">LIMO CAD</text>
+</g>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="28" font-weight="700">The line is back. Is the tab?</text>
+<text font-family="Calibri" x="37" y="119" font-size="15">Cover the last picture. Tell me what the next step needs.</text>
+<g fill="#edf3f5"><rect x="36" y="146" width="156" height="144" rx="6"/><rect x="228" y="146" width="156" height="144" rx="6"/><rect x="420" y="146" width="156" height="144" rx="6"/></g>
+<g fill="#d0ece6" stroke="#234658" stroke-width="2.5" stroke-linejoin="round">
+<path d="M257 236V171H355V236" fill="none"/>
+<path d="M440 207L478 173H555L517 207Z"/>
+<path d="M440 207V239H517V207Z" fill="#a4d4c9"/>
+<path d="M517 207L555 173V205L517 239Z" fill="#6fb4a6"/>
+<path d="M200 212H220M213 205L220 212L213 219M392 212H412M405 205L412 212L405 219" fill="none"/>
+</g>
+<path d="M65 236H163M257 236H355M440 207H517" fill="none" stroke="#bf5415" stroke-width="4" stroke-linecap="round"/>
+<g text-anchor="middle" font-size="14" font-weight="700">
+<text font-family="Calibri" x="114" y="274">4   Bottom rail</text><text font-family="Calibri" x="306" y="274">5   Tab outline</text><text font-family="Calibri" x="498" y="274">6   Extrude2</text>
+</g>
+<g font-size="14">
+<text font-family="Calibri" x="37" y="317">Put a pencil along the orange line. Take it away. What opens?</text>
+<text font-family="Calibri" x="37" y="341">Draw it back. Did the second sketch get its old link back too?</text>
+<rect x="36" y="365" width="540" height="109" rx="6" fill="#e4f2ef"/>
+<text font-family="Calibri" x="50" y="390" font-weight="700" fill="#05675a">A   /   LOST EDGE</text>
+<text font-family="Calibri" x="50" y="414">The rail looks right. Both the outline and the pull are red.</text>
+<text font-family="Calibri" x="50" y="438">Point to the first failed step. Follow Needs. Which curve was it using?</text>
+<path d="M51 458H557" stroke="#729c94"/>
+<rect x="36" y="488" width="540" height="110" rx="6" fill="#fff1dc"/>
+<text font-family="Calibri" x="50" y="514" font-weight="700" fill="#87410f">B   /   NEW EDGE</text>
+<text font-family="Calibri" x="50" y="538">The outline works again. The pull is still red. What should rise?</text>
+<text font-family="Calibri" x="50" y="562">Shade the region on picture 5. What else will you check?</text>
+<path d="M51 582H557" stroke="#b8916e"/>
+<text font-family="Calibri" x="37" y="633" font-weight="700" fill="#05675a">CHECK THE SOLID</text>
+<text font-family="Calibri" x="37" y="657">Find a separate tab, 12 × 8 × 4 mm. Check the plate and its hole too.</text>
+<text font-family="Calibri" x="37" y="686">Try a 3 mm pull. Predict what changes and what stays put.</text>
+<path d="M37 718H575" stroke="#7a969e"/>
+</g>
+<text font-family="Calibri" x="37" y="754" font-size="12">Use workshop copies. If you are unsure which curve belongs, cancel and compare.</text>
+</g></svg>

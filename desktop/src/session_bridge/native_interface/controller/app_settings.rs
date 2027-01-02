@@ -150,6 +150,9 @@ fn merge(target: &mut Preferences, patch: &Preferences) {
     if let Some(scale) = patch.ui_scale {
         target.ui_scale = Some(scale);
     }
+    if let Some(enabled) = patch.annie {
+        target.annie = Some(enabled);
+    }
     if let Some(kernel) = patch.kernel {
         target.kernel = Some(kernel);
     }
@@ -329,6 +332,39 @@ pub(crate) fn reduce(
         }
     };
     Ok(patch_preferences(world, patch))
+}
+
+pub(super) fn annie_enabled(world: &World) -> bool {
+    world
+        .get_resource::<Settings>()
+        .map_or_else(crate::native_viewport::annie_enabled, |settings| {
+            settings.effective().annie
+        })
+}
+
+pub(super) fn coaching_settings(world: &World) -> Option<Effective> {
+    world.get_resource::<Settings>().map(Settings::effective)
+}
+
+pub(super) fn coaching_preferences(world: &World) -> Value {
+    let current = coaching_settings(world);
+    json!({"current":current, "running_kernel":KernelPreference::running(), "available":{
+        "theme":["system","light","dark"], "ui_scale":crate::app_preferences::UI_SCALE_OPTIONS,
+        "locale":limo_cad_mcp::lessons::LOCALES,
+        "six_dof_speed":{"min":preferences::MIN_SIX_DOF_SPEED,"max":preferences::MAX_SIX_DOF_SPEED},
+        "gpu_stock_removal":[false,true], "annie":[false,true], "kernel":["occt","limo"],
+    }})
+}
+
+pub(super) fn toggle_annie(world: &mut World) -> Value {
+    let enabled = !annie_enabled(world);
+    patch_preferences(
+        world,
+        Preferences {
+            annie: Some(enabled),
+            ..default()
+        },
+    )
 }
 
 fn patch_preferences(world: &mut World, patch: Preferences) -> Value {

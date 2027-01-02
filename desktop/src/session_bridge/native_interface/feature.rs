@@ -33,7 +33,9 @@ mod picking;
 mod preview;
 mod trial;
 pub(crate) use picking::{handle_canvas_pick, hover_references};
-pub(crate) use trial::{edit_question, mm as trial_number, plane_pair, Rebuild};
+pub(crate) use trial::{
+    edit_question, mm as trial_number, plane_pair, Contact, EditReading, Rebuild,
+};
 
 pub(crate) fn cancel_pointer(world: &mut World) {
     if let Some(mut state) = world.get_resource_mut::<NativeFeature>() {
@@ -328,6 +330,16 @@ fn check_revision(editor: &Editor, receipt: &DocumentReceipt) -> Result<(), Stri
     Ok(())
 }
 
+/// Checking the coaching context must not reconstruct the feature panel every frame.
+pub(crate) fn editor_focus(
+    world: &World,
+    receipt: &DocumentReceipt,
+) -> Option<(SolidFormKind, u64, u64)> {
+    let editor = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
+    (editor.snapshot.receipt == *receipt)
+        .then(|| (editor.form.kind(), editor.id, editor.form.edit_generation()))
+}
+
 pub(crate) fn editing_with_mass(world: &World, owner: &DocumentContext, revision: u64) -> bool {
     world
         .get_resource::<NativeFeature>()
@@ -339,6 +351,18 @@ pub(crate) fn editing_with_mass(world: &World, owner: &DocumentContext, revision
         })
 }
 
+pub(crate) fn display_units(world: &World) -> Option<limo_cad_core::UnitSystem> {
+    Some(
+        world
+            .get_resource::<NativeFeature>()?
+            .editor
+            .as_ref()?
+            .snapshot
+            .document
+            .settings
+            .units,
+    )
+}
 pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
     let editor = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
     let model = editor.snapshot.model(editor.form.parameter_sketch());

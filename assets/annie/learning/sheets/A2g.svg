@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2g · Which dot goes farther?</title>
+<desc>Three holes in a stiff L. Turn about the elbow. Change the pivot and test a new prediction. Cutout and target use the same scale.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">A2g</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   MEASURE AND MOVE</text>
+<text x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Which dot goes farther?</text>
+<g font-size="16">
+<text x="36" y="124" textLength="530">For a quarter turn, which dot traces the longer path?</text>
+<path d="M36 145H576" stroke="#AABEC4"/>
+<text x="36" y="170" font-size="13" font-weight="700" fill="#047464">1   /   HOLD P STILL</text>
+<rect x="36" y="184" width="277" height="252" rx="9" fill="#F5F9F9" stroke="#AABEC4"/>
+<path d="M55 275H295M155 192V423" fill="none" stroke="#AABEC4" stroke-dasharray="3 5"/>
+<path d="M155 212.5V275H280" fill="none" stroke="#547B83" stroke-width="2"/>
+<circle cx="155" cy="275" r="7.5" fill="#182F3D"/>
+<circle cx="280" cy="275" r="7.5" fill="#047464"/>
+<circle cx="155" cy="212.5" r="7.5" fill="#A14C18"/>
+<text x="133" y="296" font-weight="700">P</text>
+<text x="275" y="255" font-weight="700" fill="#047464">A</text>
+<text x="173" y="218" font-weight="700" fill="#A14C18">B</text>
+<path d="M201 275A46 46 0 0 1 155 321" fill="none" stroke="#254C55" stroke-width="2"/>
+<path d="M155 321L165 315L165 327Z" fill="#254C55"/>
+<text x="332" y="206" font-weight="700">Before you move</text>
+<text x="332" y="232" textLength="243">A, B or a tie? Point or mark.</text>
+<text x="332" y="264" textLength="243">Where will each dot stop?</text>
+<text x="332" y="290" textLength="243">Mark both guesses in the box.</text>
+<text x="332" y="333" font-weight="700">Now check</text>
+<text x="332" y="359" textLength="243">Match the three holes. Hold P</text>
+<text x="332" y="383" textLength="243">with a finger. Turn until A</text>
+<text x="332" y="407" textLength="243">points down. Trace both arcs.</text>
+<path d="M36 458H576" stroke="#AABEC4"/>
+<text x="36" y="484" font-size="13" font-weight="700" fill="#047464">2   /   CHANGE THE PIVOT</text>
+<text x="36" y="510" textLength="530">Start again. Hold A still. Which goes farther now, P or B?</text>
+<text x="36" y="535" textLength="530">Try a quarter turn on blank paper. Show how you decided.</text>
+<text x="36" y="580" textLength="530">In CAD, measure from the fixed hole to each moving hole.</text>
+<path d="M36 606H576" stroke="#59757B" stroke-dasharray="6 6"/>
+<text x="36" y="638" font-size="13" font-weight="700" fill="#047464">ADULT CUTOUT   /   ONE STIFF L</text>
+<text x="36" y="666" textLength="292">Cut the outline and open the dots.</text>
+<text x="36" y="690" textLength="292">Keep both arms together.</text>
+<text x="36" y="724" font-size="13" textLength="292">Enlarged. The CAD part has 25 mm</text>
+<text x="36" y="743" font-size="13" textLength="292">from P to A and 12.5 mm from P to B.</text>
+<path d="M371 642H416V704.5H541V749.5H371Z" fill="#EBF4F1" stroke="#254C55" stroke-width="1.6"/>
+<g fill="white" stroke="#182F3D" stroke-width="1.4">
+<circle cx="393.5" cy="727" r="7.5"/><circle cx="518.5" cy="727" r="7.5"/><circle cx="393.5" cy="664.5" r="7.5"/>
+</g>
+<g font-weight="700"><text x="410" y="732">P</text><text x="492" y="732">A</text><text x="388" y="695">B</text></g>
+</g></g></svg>

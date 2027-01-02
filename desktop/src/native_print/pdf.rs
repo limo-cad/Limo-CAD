@@ -1,7 +1,7 @@
 //! svg2pdf still uses usvg 0.45. Pass it resolved paths, so the shared current
 //! parser owns text shaping and the PDF backend cannot substitute older fonts.
 
-fn pdf_tree(tree: &resvg::usvg::Tree, dpi: f32) -> Result<svg2pdf::usvg::Tree, String> {
+pub(super) fn pdf_tree(tree: &resvg::usvg::Tree, dpi: f32) -> Result<svg2pdf::usvg::Tree, String> {
     let svg = tree.to_string(&resvg::usvg::WriteOptions {
         preserve_text: false,
         coordinates_precision: 9,

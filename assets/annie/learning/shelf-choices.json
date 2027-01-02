@@ -1,0 +1,64 @@
+{
+  "widths": [
+    25,
+    27,
+    29,
+    31
+  ],
+  "labels": [
+    "Front 25",
+    "Front 27",
+    "Front 29",
+    "Front 31"
+  ],
+  "orders": {
+    "prompts": [
+      "Both start 27 × 23 mm. Widen to 29. Atlas needs 22 mm under the book, door at 24. Pocket needs 20, door at 22. Leave a gap. Which shelf for each?",
+      "At 29 mm wide, which book sticks out? Atlas needs 22 mm, door at 24. Pocket needs 20, door at 22. Open a copy and edit only the width. Does it agree?",
+      "Now try 28 mm across. Atlas needs 22 mm, door at 24. Pocket needs 20, door at 22. Touching leaves no gap. Which has two choices? Which has none? Try My fix."
+    ],
+    "repair": {
+      "label": "My fix",
+      "columns": ["Tab · mm", "Book", "Door"],
+      "need_part": "Open Willow. Edit Box stock. Set width to 28 mm. Choose a depth for Pocket. Finish the sketch and come back here.",
+      "setup": "Make a Pocket shelf 28 mm wide. Its book needs 20 mm. The door starts at 22. Edit the sketch on a copy, finish and check again.",
+      "short": "The Pocket book sticks out. How far can the shelf grow before it meets the door at 22 mm? Change only the depth.",
+      "blocked": "Pocket needs a gap. Point to the edge you’d move. Leave at least 20 mm under the book. Try your change in the sketch.",
+      "clear": "Pocket works. Atlas needs 22 mm. Could one depth do both? Point to the limit. Or pick the block and ask Annie “Will this fit Pocket?”",
+      "measure": "Use a plain block. Measure finer sizes separately.",
+      "actual": "Tab · {x} × {y} mm · X across, Y deep",
+      "flush": "Flush",
+      "extra": "{n} spare",
+      "overhang": "{n} short",
+      "room": "{n} free",
+      "blocked_by": "{n} past",
+      "contact": "Touches"
+    },
+    "predict": "Pick first. Then check a plan or open a copy.",
+    "measure": "Measure X and Y on your finished shelf.",
+    "wrong": "Tab · {x} × {y} mm · Need {width} across",
+    "tab": "Tab · {x} × {y} mm · Which plan agrees?",
+    "heading": "Plan · depth",
+    "labels": ["Start 27", "Plan 29", "Plan 28"],
+    "short": "{n} mm short",
+    "gap": "{n} mm free",
+    "overlap": "{n} mm past",
+    "touch": "Touches door"
+  },
+  "book": 22,
+  "door": 26,
+  "back": "Back",
+  "book_line": "Book 22",
+  "door_line": "Door 26",
+  "depth": "Depth",
+  "current": "Trial · X {x} mm · Y {y} mm\nWith Y as depth from the back\nDoor 26 {door}\nBook 22 {book}",
+  "room": "· {gap} mm free",
+  "touch": "· Touching",
+  "crossed": "· {gap} mm overlap",
+  "enough": "· Enough depth",
+  "short": "· {gap} mm overhang",
+  "supports": "Fits both",
+  "door_hit": "Hits door",
+  "overhang": "{gap} mm out",
+  "unavailable": "Open the samples to check their depths in CAD."
+}

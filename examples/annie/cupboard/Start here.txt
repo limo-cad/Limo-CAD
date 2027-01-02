@@ -1,0 +1,222 @@
+ANNIE'S WORKSHOP   /   Will the door close?
+
+You have a shelf order. The hooks are 27 mm apart. The shelf must reach
+both of them. The door shuts 26 mm from the back wall. The customer wants
+a shelf 27 mm wide, 25 mm deep and 10 mm thick. Can you leave a gap?
+
+First try the paper
+Open Turn the shelf.pdf. An adult can cut out the shelf or trace it.
+Before turning it, point to the edge that will meet the back wall.
+Point to the edge that will tell you how close the door gets.
+Can you leave a gap just by turning the same piece?
+
+Now try two blocks
+Use File > Open on Sample 1.limo. Save As under a new name first.
+Use Sample 2.limo on a separate copy. Both start at 25 by 25 by 10 mm.
+The horizontal sketch edge is the front. The other direction is depth.
+The pull goes up. For this cupboard, line up the backs of the shelves.
+
+Try it with Annie off
+On a finished sample open Help > Find a tool. Type "will both sides grow".
+Choose Driving and reference dimensions. This is a different job. Hold the
+front at Y = 0. Imagine a pencil mark 1 mm beyond the back. Point to where
+the back will go when the front grows 2 mm. What rule would make you sure?
+
+Choose Show me > Check result > Try on a copy. Look for the Trial tab.
+Right-click Box stock in Design History. Choose Edit sketch. Set the front
+to the proposed width. Press Enter and Finish sketch. Help > Find a tool
+compares your plan with the new solid. Measure both sizes. If you disagree,
+choose Back to part. Which size would you change? Try it and check again.
+Keep the original tab. Start the next job from a fresh sample.
+
+Try it with Annie
+
+Turn Annie on. Pick Body1 in the Browser. Choose Ask here, Predict edit.
+Make a guess. Choose Edit sketch in the answer. Change the horizontal
+length to 27 mm. Finish the sketch. Pick Body1 and choose Ask here again.
+Which length surprised you? Did you have to type a second number?
+
+Try Type a question, then Ask locally with one question at a time.
+    Cupboard depth 26 mm
+    Will it stay square?
+    What if I change the width to 29 mm?
+    Cupboard depth 26 mm
+Which questions describe the part you have? Which describe an idea?
+Choose Track width if you want to test a proposed width on your copy.
+
+A new problem
+Set Sample 3.limo aside until both guesses are in. Open it on a copy.
+Will two sizes and no Equal rule keep the side still? Point to a clue in
+the sketch. Try a 31 mm front. Check both directions on the finished part.
+
+One strip, two orders
+Open One strip, two orders.pdf. Keep the gauge and strips on the same
+page scale. Point to a good shelf depth before an adult cuts the strips.
+Try 27 mm across and then 29. What would you change if the book sticks out?
+
+Open Sample 4.limo on a copy. In Design History trace Box stock and edit
+the sketch. Is the side rule the same as Sample 3? Change only the front.
+Finish and measure the side. Pick Body1. Ask Annie both questions.
+    Book depth 22 mm
+    Cupboard depth 26 mm
+Ask again after the second edit. If a number replaced the side rule,
+undo and check that it reads 50 - d1. Which shelf could you use if
+a little book overhang were allowed? Would the book touch the door?
+
+Two shelves that look the same
+Try Alder.limo and Willow.limo on fresh copies. Each is 27 mm wide,
+23 deep and 10 thick. Hold the edge at Y = 0. No turning this time.
+Can you tell from Measure alone what will happen at 29 mm wide?
+
+Atlas needs 22 mm under the book. Its closed door starts at Y = 24.
+Pocket needs 20 mm. Its door starts at Y = 22. Leave a gap in each.
+Pick a shelf for each cupboard. Both and neither are fair guesses.
+Trace the side size in Box stock. Change only the 27 to 29 and finish.
+Measure each solid. What did the old sizes leave out of the story?
+
+Try 28 across instead. Who changes their mind? To see a forecast open
+B2b in the workshop. Choose Read steps > New problem >
+Two orders. Compare the original plans with the Tab line for your copy.
+Does the width match the order? Which plan agrees with its depth?
+My first choice __________ My evidence __________ Help I used __________
+
+Can you beat both plans?
+Try Where will you stop.pdf first. Use the same fold for both cupboards.
+Keep the width 28 mm. The Pocket book needs 20 mm underneath it.
+The closed door is at 22 mm. Mark a depth on paper before testing.
+Try your own depth on a fresh copy of Willow. In Design History edit
+Box stock. Change the two sizes, finish the sketch and measure X and Y.
+Return to Two orders and choose My fix. Read across the Pocket row.
+Can you point to the space at the door and the end of the book?
+Try a different depth. Can one fixed shelf work in both cupboards?
+
+For a second opinion, turn Annie on and pick Body1. In Ask here use
+Type a question and Ask locally. Try one question at a time.
+    Will this fit Pocket?
+    What about Atlas?
+    Can one shelf fit both cupboards?
+Check the width yourself. Annie compares the book and door at rest.
+
+First depth ______  Why ______  Book ______  Door ______
+My change ______  What I measured ______  Help I used ______
+
+What if the shelf can change?
+For this job the space is 25 mm across. Use Boards.limo and Seated.limo.
+First show how you would solve the problem with your hands. From the side,
+find the short board in Boards. Who could use the long one? Swap them.
+On a copy of Seated, look at the side with Right view. Point to what
+holds up the strip. Step back over the last move in Design History.
+Which way will the strip go when you step forward? Follow its bottom.
+Could it tip even if it fits? No latch or glue is in the drawing.
+
+A push in the middle
+Use Where does the push land.pdf or try it with your hands.
+In Right view, use a finger to press straight down in the air above the
+middle of the loose strip. Have a partner point to the ledge below it.
+Do the fingers line up? Trace the patch where the flat faces meet.
+On your copy double-click MoveCopy1. Before Enter, choose Try rebuild.
+Choose Trial solid. Look from above, then from the right. Try Y = -9 mm
+too. Use Hide trial before changing the number. Cancel to go back.
+Both gaps ______  Areas ______  Which one would you change? __________
+With Annie on, try Ask here > Contact. Ask for Middle? when it appears.
+
+A new shop makes a narrower strip. Open a fresh copy of ShortRail.limo.
+The strip is 18 mm across and 3 mm from back to front. This ledge ends
+at 22 mm. The strip starts at 20. Put a pencil mark where you would
+push down halfway along its 3 mm depth. Is the ledge under that mark?
+My prediction and why _________________________  Help used __________
+Check with Try rebuild. What if the strip starts at 21 instead?
+Trial area __________  What changed? __________  What is still unknown?
+Try a push near the outer edge. What would you add to hold the strip?
+
+With your own finished block, ask about Pocket. Choose Both cupboards?
+and Build in Creative. Open Ideas. Save each separately. Back to source
+returns to the block for the other idea. After an edit use Source or Back
+at the top. The new drafts take their width and thickness from your pick.
+Try a bigger Pocket cupboard with the door at 23. Would one board do now?
+
+The narrow case
+Try a new order. This case has no hooks. You can turn the shelf before
+putting it in. Allow the book 22 mm from the back and stop short of the
+door at 26 mm. Now you have just 19 mm across.
+On Sample 1, try a 20 mm front. Choose Try size > ? > Test a shelf.
+Point along the edge you want as depth. Choose Compare, then Narrow case.
+What would you change? Could paint make a difference?
+On Sample 4, make the same change. Which rule helps with this job?
+Pick a finished plain board in the Browser and Ask here on each copy.
+    Book 22 mm, door 26 mm, width 19 mm
+Try a different order before looking at anyone else's answer.
+    Book 18 mm, door 21 mm, width 26 mm
+Could a turn save the untrimmed board? Check both spans in Measure.
+My first idea ______________________ What I measured __________________
+What I would change ________________ My next check ____________________
+
+Bring in the door
+Open Would you send it.pdf or choose B2c in Annie's workshop.
+Open CupboardA and CupboardB on separate tabs. Each has two solids.
+Choose Top. Point to the gap or the overlap. Check both solids with
+Assembly Inspect, clearance threshold 2 mm. Try CupboardC. Can the
+door close on the wrong order? Try CupboardD with a new order for
+25 mm across and 27 mm deep. What did the new customer have to change?
+
+Try one more shelf
+Open EndTab.limo. Save a copy. The door is in the same place as D.
+Where would you check first? Sketch what you think will happen.
+Choose both bodies in Section Analysis. Try YZ, X 10 mm and Probe Z 5 mm.
+Choose Compare > Ends. Would you ship it? Pick another line before trying
+Whole pair. What do millimetres tell you? What do cubic millimetres tell you?
+First prediction _____________________  Another place to look __________
+What changed my mind _________________  What else needs checking ________
+
+Two decisions on fresh copies
+Keep the lip. Can you move the door to leave 1 mm? On another copy, keep
+the door where it was. Can you leave half a millimetre and keep some lip?
+Use History on a bar. Follow Needs to Closed door or End tab and edit
+the sketch. Finish, reopen Section Analysis and choose Recheck. Compare
+the whole pair. Which change would you ask the customer to approve?
+
+One more order
+Keep the whole lip. Leave 1 mm of room. The case is only 32 mm deep.
+Point to something you could move. Point to something you could cut.
+Which part would you leave alone? Sketch a third idea if you prefer.
+In Find a tool, search for Move a part or cut a recess.
+With Annie on, use Whole pair > Gap ideas on the original two bodies.
+Keep body 1. Try 1 mm. Compare outside sizes. Choose Open cut or Open move.
+Use Back to source for the other. Save each copy under a different name.
+                    Outside depth    Least space    What might fail?
+My prediction       _____________    ___________    _________________
+Move                _____________    ___________    _________________
+Cut                 _____________    ___________    _________________
+Now the case can grow to 35 mm but the door must stay solid and uncut.
+Would you keep your choice? __________________________________________
+
+Different part, same decision
+Open PlateStop. A post goes through the hole at X 15 and Y 10. The stop
+must stay put. Give it 0.75 mm of room. Draw or point to a change.
+What else must stay put? ______________  How will I check? ___________
+Now compare ShiftedPlate and NotchedPlate. In Section Analysis try XZ,
+Y 6, Probe Z 5. Use Compare > Ends > Whole pair. In Top view, measure
+the rim. Which center still lines up with the post? ___________________
+
+Keep the post still
+On a new rectangular plate the opening can move. Keep the plate shifted.
+Start from ShiftedPlate. Pick the rim and try Pin gap with a 6 mm pin.
+Check gaps > Post XY. Use 15 and 10. Check XY > History. Follow Needs.
+Which way from face zero? _______  Try Position U _______  V _______
+After OK, measure the rim again. Check the minimum at the stop too.
+Compare with NewMount after your own attempt. Now put the post at X 14.
+My new U _______  Final center _______  Minimum gap to stop _______
+
+Want a physical check?
+Frame and Shelf are separate editable designs with matching 3MF files.
+An adult handles slicing, printing and small parts. Check the scale in
+the slicer. The shelf should measure 27 by 25 by 10 mm. Print only the two
+separate pieces. Keep the 31 mm side of the frame across the front.
+Try the cooled shelf flat in the opening both ways, without force.
+The frame models the back and closed door. A paper gap is a prediction.
+
+Material _____________________  Printer and nozzle __________________
+Orientation __________________  Layer and first layer _______________
+Temperature and scale ________  Actual space ________________________
+Measured shelf _______________  First way ________  Turned __________
+What touched first? __________  One change to try ___________________

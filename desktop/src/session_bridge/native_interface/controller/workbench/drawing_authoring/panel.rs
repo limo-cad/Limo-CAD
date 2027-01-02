@@ -347,6 +347,9 @@ pub(super) fn paint(
     if e.tool.is_none() && e.selected.is_none() {
         return Ok(());
     }
+    if annie::answering_paper(world) {
+        return Ok(());
+    }
     let width = side.max(248.);
     let bottom = (height - 66.).max(280.);
     e.widgets.panel(

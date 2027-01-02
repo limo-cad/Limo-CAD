@@ -305,9 +305,16 @@ fn limits(state: &State) -> Option<Limits> {
 }
 
 pub(in super::super) enum Band {
-    Check,
+    Check(String),
     Off,
-    Range { start: f64, end: f64, plate: bool },
+    Range {
+        start: f64,
+        end: f64,
+        plate: bool,
+        top: Option<f64>,
+        walls: Option<u32>,
+        proposed: bool,
+    },
 }
 
 pub(super) fn needs_review(state: &State) -> bool {
@@ -336,7 +343,7 @@ pub(super) fn question(state: &State) -> Option<Band> {
         return None;
     }
     let draft = state.height_editor.draft.as_ref()?;
-    let check = || Some(Band::Check);
+    let check = || Some(Band::Check(guide(state)));
     if !state.errors.is_empty() || state.error.is_some() {
         return check();
     }
@@ -359,7 +366,33 @@ pub(super) fn question(state: &State) -> Option<Band> {
         start,
         end,
         plate: draft["coordinate"] == "build_plate",
+        top: span.shared_top.then_some(span.ceiling),
+        walls: state.draft.wall_count,
+        proposed,
     })
+}
+
+pub(super) fn focus(state: &State) -> Option<String> {
+    let editor = &state.height_editor;
+    let d = editor.draft.as_ref()?;
+    serde_json::to_string(&(
+        state.generation,
+        state.body,
+        state.loaded_revision,
+        state.dirty(),
+        &editor.selection,
+        editor.review.is_some(),
+        &editor.layout,
+        &d["coordinate"],
+        &d["enabled"],
+        &d["min_z_mm"],
+        &d["max_z_mm"],
+        &d["speeds"],
+        &state.draft,
+        &state.errors,
+        &state.error,
+    ))
+    .ok()
 }
 
 pub(super) fn guide(state: &State) -> String {

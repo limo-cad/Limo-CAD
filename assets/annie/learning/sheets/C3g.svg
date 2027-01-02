@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3g · Which point did you mean?</title>
+<desc>Use a lower left zero. A 30 by 20 plate has a 3 mm hole centered at 5,5 and a 6.45 mm hole at 15,10. The second plate moves only the small hole to 25,5. Two strips match the enlarged pictures.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#152e3e">
+<rect x="35" y="26" width="45" height="26" fill="#152e3e"/>
+<text x="44" y="44" font-size="15" font-weight="700" fill="white">C3g</text>
+<g font-size="12" font-weight="700" fill="#046A60">
+<text x="92" y="44">ANNIE’S WORKSHOP   /   DRAWINGS</text>
+<text x="514" y="44">LIMO CAD</text>
+</g>
+<text x="34" y="89" font-family="Corbel, sans-serif" font-size="31" font-weight="700">Which point did you mean?</text>
+<text x="35" y="114" font-size="15" textLength="497" lengthAdjust="spacingAndGlyphs">“I got 3.50 mm.”   “I got 5 mm.”   Could both be right? Show each walk.</text>
+<g font-size="12" font-weight="700" fill="#046A60">
+<text x="53" y="151">A    /    FIRST PLATE</text>
+<text x="342" y="151">B    /    AFTER THE MOVE</text>
+</g>
+<g transform="translate(53 169)">
+<path d="M0 0H225V150H0Z" fill="#e4f4f0" stroke="#103449" stroke-width="1.6"/>
+<path d="M37.5 0V150M75 0V150M112.5 0V150M150 0V150M187.5 0V150M0 37.5H225M0 75H225M0 112.5H225" stroke="#88ABA9" stroke-width="0.8"/>
+<g transform="translate(37.5 112.5)">
+<circle r="11.25" fill="white" stroke="#153349" stroke-width="1.6"/>
+<rect x="-2.6" y="-2.6" width="5.2" height="5.2" fill="#026A61"/>
+<circle cx="-11.25" r="3.2" fill="#a73712"/>
+</g>
+<circle cx="112.5" cy="75" r="24.1875" fill="white" stroke="#153349" stroke-width="1.6"/>
+<rect x="109.9" y="72.4" width="5.2" height="5.2" fill="#026A61"/>
+<circle cx="88.3125" cy="75" r="3.2" fill="#a73712"/>
+<path d="M-9 150H0V159" fill="none" stroke="#a73712" stroke-width="3"/>
+<text x="-13" y="166" font-size="12" font-weight="700">0</text>
+<g font-size="12" text-anchor="middle"><text x="37.5" y="166">5</text><text x="75" y="166">10</text><text x="112.5" y="166">15</text><text x="150" y="166">20</text><text x="187.5" y="166">25</text><text x="225" y="166">30</text></g>
+<g font-size="12" text-anchor="end"><text x="-7" y="116.5">5</text><text x="-7" y="79">10</text><text x="-7" y="41.5">15</text><text x="-7" y="4">20</text></g>
+</g>
+<g transform="translate(342 169)">
+<path d="M0 0H225V150H0Z" fill="#e4f4f0" stroke="#103449" stroke-width="1.6"/>
+<path d="M37.5 0V150M75 0V150M112.5 0V150M150 0V150M187.5 0V150M0 37.5H225M0 75H225M0 112.5H225" stroke="#88ABA9" stroke-width="0.8"/>
+<g transform="translate(187.5 112.5)">
+<circle r="11.25" fill="white" stroke="#153349" stroke-width="1.6"/>
+<rect x="-2.6" y="-2.6" width="5.2" height="5.2" fill="#026A61"/>
+<circle cx="-11.25" r="3.2" fill="#a73712"/>
+</g>
+<circle cx="112.5" cy="75" r="24.1875" fill="white" stroke="#153349" stroke-width="1.6"/>
+<rect x="109.9" y="72.4" width="5.2" height="5.2" fill="#026A61"/>
+<circle cx="88.3125" cy="75" r="3.2" fill="#a73712"/>
+<path d="M-9 150H0V159" fill="none" stroke="#a73712" stroke-width="3"/>
+<text x="-13" y="166" font-size="12" font-weight="700">0</text>
+<g font-size="12" text-anchor="middle"><text x="37.5" y="166">5</text><text x="75" y="166">10</text><text x="112.5" y="166">15</text><text x="150" y="166">20</text><text x="187.5" y="166">25</text><text x="225" y="166">30</text></g>
+<g font-size="12" text-anchor="end"><text x="-7" y="116.5">5</text><text x="-7" y="79">10</text><text x="-7" y="41.5">15</text><text x="-7" y="4">20</text></g>
+</g>
+<text x="35" y="361" font-size="13">Grid step 5 mm. Holes 3 and 6.45 mm across. Enlarged.</text>
+<path stroke="#bdccc7" d="M35 377H576"/>
+<g font-size="16" font-weight="700"><text x="35" y="403">1    Locate the small hole on A</text><text x="35" y="527">2    Lay a strip on each plate</text></g>
+<g font-size="14">
+<text x="35" y="426">Start at zero. Walk right, then up to the</text>
+<text x="35" y="445">center. Try its left rim. What stayed put?</text>
+<text x="35" y="475">Center     X</text><text x="170" y="475">Y</text><text x="257" y="475">Rim     X</text><text x="363" y="475">Y</text>
+<path d="M105 478H155M184 478H233M307 478H350M376 478H414" stroke="#536c72"/>
+<text x="35" y="550">Match the full left edge. Can each strip</text>
+<text x="35" y="569">sit on solid plate all the way up?</text>
+<text x="35" y="598">A</text><text x="170" y="598">B</text>
+<path d="M55 600H150M190 600H285" stroke="#536c72"/>
+<text x="35" y="630">For each hole, take half its width away</text>
+<text x="35" y="649">from X at center. Which rim comes first?</text>
+<text x="35" y="679">B   First rim</text><text x="214" y="679">mm</text>
+<path d="M124 681H206" stroke="#536c72"/>
+</g>
+<path d="M430 387V696" stroke="#bdccc7"/>
+<g font-size="12" font-weight="700" text-anchor="middle">
+<text x="505" y="405" fill="#046A60">MATCHING STRIPS</text></g>
+<g fill="#fcecc6" stroke="#673c21" stroke-dasharray="4 2">
+<rect x="442" y="421" width="30" height="150"/><rect x="484" y="421" width="90" height="150"/></g>
+<g font-size="15" text-anchor="middle" font-weight="700">
+<text transform="translate(462 496) rotate(-90)">4 mm</text>
+<text transform="translate(534 496) rotate(-90)">12 mm</text></g>
+<g font-size="13">
+<text x="444" y="596">An adult can cut</text>
+<text x="444" y="613">the dashes. Or</text>
+<text x="444" y="630">trace them.</text>
+<text x="444" y="657">Use this page</text>
+<text x="444" y="674">only. Check a</text>
+<text x="444" y="691">close call in CAD.</text></g>
+<path d="M35 710H576" stroke="#bdccc7"/>
+<text x="35" y="737" font-size="15" font-weight="700" fill="#046A60">Change the job</text>
+<text x="35" y="757" font-size="14" textLength="443" lengthAdjust="spacingAndGlyphs">On B, try the thin strip on the right. Show a reason.</text>
+</g></svg>

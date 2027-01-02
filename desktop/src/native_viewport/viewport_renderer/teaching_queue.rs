@@ -179,6 +179,7 @@ mod tests {
             stamp: Stamp {
                 changed: [0; 8],
                 print_target: None,
+                annie: None,
                 size: UVec2::ONE,
                 scale: 1.0,
             },

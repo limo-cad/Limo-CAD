@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3n · Will a quarter turn help?</title>
+<desc>Hold pin A across and pin B upright. Compare each with both openings. Rotate only pin A. Two detachable oval pins and two guides share one enlarged scale. Width comes first.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="45" y="48" font-size="15" font-weight="700" fill="white">C3n</text>
+<g font-size="12" font-weight="700">
+<text font-family="Calibri" x="94" y="47" fill="#047464">ANNIE   /   PART DETECTIVES</text>
+<text font-family="Calibri" x="510" y="47">LIMO CAD</text>
+</g>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="29" font-weight="700">Will a quarter turn help?</text>
+<text font-family="Calibri" x="37" y="120" font-size="15">Try both pins in each guide. Start with arrows up.</text>
+<rect x="36" y="136" width="540" height="66" rx="6" fill="#e4f2ef"/>
+<g font-size="14">
+<text font-family="Calibri" x="51" y="157" font-weight="700" fill="#05675a">01   POINT BEFORE YOU TRY</text>
+<text font-family="Calibri" x="51" y="177">Where will it stick out? Center the pin in the opening.</text>
+<text font-family="Calibri" x="51" y="194">A pass needs a gap all around. Check both directions.</text>
+</g>
+<g fill="#eaf0f4" stroke="#9aabb5">
+<rect x="36" y="219" width="258" height="245" rx="12"/>
+<rect x="318" y="219" width="258" height="245" rx="12"/>
+</g>
+<g fill="white" stroke="#182f3d" stroke-width="1.2">
+<ellipse cx="165" cy="357" rx="79.5" ry="94.5"/>
+<ellipse cx="447" cy="357" rx="94.5" ry="79.5"/>
+</g>
+<path d="M165 250v12m0 190v9M72 357h13m160 0h13M447 264v13m0 160v13M339 357h13m190 0h13" fill="none" stroke="#047464" stroke-width="2"/>
+<g text-anchor="middle" font-weight="700">
+<text font-family="Calibri" x="165" y="243" font-size="15">Guide 1    ·    5.3 × 6.3 mm</text>
+<text font-family="Calibri" x="447" y="243" font-size="15">Guide 2    ·    6.3 × 5.3 mm</text>
+<text font-family="Calibri" x="165" y="362" font-size="16" fill="#597384">1</text>
+<text font-family="Calibri" x="447" y="362" font-size="16" fill="#597384">2</text>
+</g>
+<text font-family="Calibri" x="36" y="490" font-size="14" font-weight="700" fill="#047464">02   TURN ONLY A</text>
+<g font-size="14">
+<text font-family="Calibri" x="36" y="511">Point A’s arrow to the right. Where does it fit now?</text>
+<text font-family="Calibri" x="36" y="531">I say B has to switch guides too. Do you agree? Show me.</text>
+</g>
+<path d="M36 547H576" stroke="#708691" stroke-dasharray="5 4"/>
+<text font-family="Calibri" x="36" y="569" font-weight="700" font-size="13" fill="#804510">ADULT CUTOUTS   /   Cut out the pins. Keep both guides here.</text>
+<g fill="#fff2d9" stroke="#864412" stroke-width="1">
+<ellipse cx="165" cy="671" rx="90" ry="75"/>
+<ellipse cx="447" cy="671" rx="75" ry="90"/>
+</g>
+<g stroke="#864412" stroke-width="3" fill="none">
+<path d="M165 645v-31m-9 10 9-10 9 10M447 645v-31m-9 10 9-10 9 10"/>
+</g>
+<g text-anchor="middle" font-weight="700">
+<text font-family="Calibri" x="165" y="679" font-size="23">A</text>
+<text font-family="Calibri" x="447" y="679" font-size="23">B</text>
+<text font-family="Calibri" x="165" y="705" font-size="15">6 × 5 mm</text>
+<text font-family="Calibri" x="447" y="705" font-size="15">5 × 6 mm</text>
+</g>
+<text font-family="Calibri" x="36" y="774" font-size="11">Enlarged · Width × height with arrows up. Trust the sizes if a cut is uneven.</text>
+</g></svg>

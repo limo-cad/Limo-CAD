@@ -440,6 +440,9 @@ fn synchronize_owned(
             .id()
     });
     let mut root_node = node(area.x as f32, area.y as f32, width, height);
+    if state.left && super::super::controller::annie::answering_edit(world) {
+        root_node.display = Display::None;
+    }
     root_node.border = UiRect::all(px(2.));
     root_node.border_radius = BorderRadius::all(px(14.));
     if world.get::<Node>(root) != Some(&root_node) {

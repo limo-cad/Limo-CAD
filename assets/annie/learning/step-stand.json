@@ -1,0 +1,10 @@
+{
+  "pads": [5, 8],
+  "raised": 10,
+  "bridge": 2,
+  "steps": [5, 3],
+  "predict": "Which side will touch first? Try a cover.",
+  "both": "Both touch. Lift off. Can you make a case for the other cover?",
+  "left": "Left touches first. The right side floats {gap} mm above its pad.",
+  "right": "Right touches first. The left side floats {gap} mm above its pad."
+}

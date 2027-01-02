@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5f · Which hole will change?</title>
+<desc>Two matching round openings in a rectangular plate. Put the cutout numbers on them in either order. Find which step to edit on Robin and then on Wren, without changing the other opening.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B5f</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   DESIGN HISTORY</text>
+<text x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Which hole will change?</text>
+<g font-size="16">
+<text x="36" y="125">Make the left hole wider. Leave the right one alone.</text>
+<path d="M36 145H576" stroke="#AABEC4"/>
+<text x="36" y="172" font-size="12" fill="#047464" font-weight="700">1    /    COULD EITHER HOLE COME FIRST?</text>
+<rect x="36" y="192" width="234" height="156" fill="#EAF4F6" stroke="#173B4E" stroke-width="2"/>
+<g stroke="#047464" stroke-width="2.8" fill="white">
+<circle cx="98.4" cy="270" r="13.26"/><circle cx="207.6" cy="270" r="13.26"/>
+</g>
+<text x="82" y="320" font-size="13" font-weight="700">LEFT</text>
+<text x="187" y="320" font-size="13" font-weight="700">RIGHT</text>
+<text x="298" y="211">Tap once for the first hole.</text>
+<text x="298" y="234">Tap twice for the next one.</text>
+<text x="298" y="272">Now take turns. Can a partner</text>
+<text x="298" y="295">get this same picture using</text>
+<text x="298" y="318">a different order?</text>
+<path d="M36 369H576" stroke="#AABEC4"/>
+<text x="36" y="397" font-size="12" fill="#047464" font-weight="700">2    /    GIVE ROBIN AN 8 mm OPENING ON THE LEFT</text>
+<text x="36" y="429">Both start at 6.8 mm. Which step would you change?</text>
+<text x="36" y="455">Make a prediction or ask for a clue.</text>
+<g fill="none" stroke="#486571" stroke-width="1.4">
+<rect x="38" y="477" width="16" height="16"/><rect x="183" y="477" width="16" height="16"/><rect x="329" y="477" width="16" height="16"/>
+</g>
+<text x="65" y="491">Hole1</text><text x="210" y="491">Hole2</text><text x="356" y="491">I need a clue</text>
+<text x="36" y="531">In Top, measure the left rim. Try History on a copy.</text>
+<text x="36" y="556">Check both openings. What would make you undo?</text>
+<path d="M36 578H576" stroke="#AABEC4"/>
+<text x="36" y="608" font-size="12" fill="#047464" font-weight="700">3    /    TRY WREN ON YOUR OWN</text>
+<text x="36" y="640">Left to 8 mm again.</text>
+<text x="36" y="665">Can we reuse our plan?</text>
+<text x="36" y="708">Left now</text><text x="209" y="708">mm</text>
+<text x="36" y="740">Right now</text><text x="209" y="740">mm</text>
+<path d="M139 710H193M139 742H193" stroke="#486571" stroke-width="1.4"/>
+<g fill="white" stroke="#486571" stroke-width="1.5" stroke-dasharray="5 4">
+<rect x="333" y="646" width="108" height="86"/><rect x="454" y="646" width="108" height="86"/>
+</g>
+<text x="333" y="631" font-size="12" font-weight="700">ADULT CUTS   /   STEP CARDS</text>
+<text x="357" y="696" font-size="20" font-weight="700" fill="#A4431D">Hole1</text>
+<text x="478" y="696" font-size="20" font-weight="700" fill="#047464">Hole2</text>
+</g></g></svg>

@@ -4,6 +4,8 @@
 //! triangle soups + [`BodyAppearance`] into file bytes so UI and MCP share one
 //! writer ([`ExportFacade`]).
 
+mod annular_face;
+pub use annular_face::exported_annular_wall;
 pub mod bambu_project;
 mod facade;
 #[cfg(not(target_arch = "wasm32"))]

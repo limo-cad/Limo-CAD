@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>D1b · Did the scanner miss it?</title>
+<desc>A sliding card passes a reader. Find a move that comes close enough without scraping. Two pictures can hide a whole turn.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+  <rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+  <text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">D1b</text>
+  <text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   MOTION STUDIES</text>
+  <text x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+  <text x="36" y="92" font-family="Corbel, sans-serif" font-size="31" font-weight="700">Did the scanner miss it?</text>
+  <text x="36" y="118" font-size="15">Your card moves in and out. Which trip would you choose?</text>
+  <rect x="36" y="135" width="540" height="60" rx="6" fill="#E4F2EF"/>
+  <text x="52" y="158" font-size="15" font-weight="700">Get within 0.80 mm of the reader at least once.</text>
+  <text x="52" y="180" font-size="15">Always leave at least 0.50 mm. Both edges count.</text>
+  <text x="36" y="224" font-size="14" font-weight="700">1    Point to a turning place. Now try a different trip.</text>
+  <rect x="76" y="243" width="230" height="35" fill="#FDE8D6"/>
+  <rect x="306" y="243" width="138" height="35" fill="#B9E6D9"/>
+  <rect x="444" y="243" width="92" height="35" fill="#DFE8EF"/>
+  <path d="M76 242V285H536V242 M306 243V285M444 243V285M122 278V285M168 278V285M214 278V285M260 278V285M352 278V285M398 278V285M490 278V285" fill="none" stroke="#182F3D" stroke-width="1.4"/>
+  <g text-anchor="middle" font-size="14" font-weight="700">
+    <text x="191" y="265">Too close</text><text x="375" y="265">In range</text><text x="490" y="265">Too far</text>
+    <text x="76" y="303">0</text><text x="306" y="303">0.50</text><text x="444" y="303">0.80</text><text x="536" y="303">1 mm</text>
+  </g>
+  <text x="36" y="338" font-size="14" font-weight="700">2    At ten pictures a second, both gaps look like 1 mm.</text>
+  <text x="36" y="360" font-size="14">Draw a possible path between the dots. When would you look?</text>
+  <path d="M76 391H536M76 456H536" stroke="#71929A" stroke-dasharray="3 4" fill="none"/>
+  <g stroke="#006A60" stroke-width="2" fill="white">
+    <circle cx="76" cy="391" r="5"/><circle cx="536" cy="391" r="5"/>
+    <path d="M76 448V460M191 451V460M306 448V460M421 451V460M536 448V460"/>
+  </g>
+  <g text-anchor="middle" font-size="13">
+    <text x="76" y="477">0.50 s</text><text x="191" y="477">0.525 s</text><text x="306" y="477">0.55 s</text><text x="421" y="477">0.575 s</text><text x="536" y="477">0.60 s</text>
+  </g>
+  <text x="36" y="512" font-size="14" font-weight="700">3    Compare A, B and C at 20 pictures a second. Try D last.</text>
+  <rect x="36" y="527" width="540" height="25" fill="#E4F2EF"/>
+  <path d="M36 552H576M36 580H576M36 608H576M36 636H576M36 664H576M98 527V664M244 527V664M397 527V664" fill="none" stroke="#81A3AA"/>
+  <g font-size="13" font-weight="700">
+    <text x="48" y="544">Trip</text><text x="110" y="544">My first guess</text><text x="256" y="544">Closest gap</text><text x="409" y="544">Would I use it? Why?</text>
+    <text x="51" y="571">A</text><text x="51" y="599">B</text><text x="51" y="627">C</text><text x="51" y="655">D</text>
+  </g>
+  <text x="36" y="693" font-size="15" fill="#994214" font-weight="700">Two quiet reports    /    Is D really the same as C?</text>
+  <text x="36" y="715" font-size="14">Double the rate. Which keyframe shows the hidden turn?</text>
+  <path d="M36 733H576" stroke="#81A3AA"/>
+  <text x="36" y="756" font-size="11" fill="#375863">Gap scale enlarged. A real reader may need more time to read.</text>
+</g>
+</svg>

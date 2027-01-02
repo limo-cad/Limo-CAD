@@ -8,7 +8,8 @@ pub(super) fn paint(
     height: f32,
 ) -> Result<(), String> {
     let comparing = state.comparison.is_some();
-    let sidebar = comparing && width < 1060.;
+    let beside_annie = comparing && annie_cloud::enabled(world);
+    let sidebar = comparing && (width < 1060. || beside_annie);
     let x: f32 = if sidebar {
         0.
     } else if assembly::active(world) {
@@ -17,7 +18,9 @@ pub(super) fn paint(
         244.
     };
     let y = if sidebar { 120. } else { 126. };
-    let w = if comparing {
+    let w = if beside_annie {
+        240.
+    } else if comparing {
         315.
     } else {
         ((width - x) * 0.37).clamp(256., 352.)

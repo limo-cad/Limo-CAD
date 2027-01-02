@@ -7,6 +7,7 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 mod heights;
 mod modifiers;
 mod panel;
+pub(super) use heights::Band;
 pub(crate) use heights::{trial_check, BandChange};
 pub(super) use modifiers::zone_geometry::Reading;
 #[cfg(test)]
@@ -1079,14 +1080,140 @@ pub(super) fn synchronize(
     Ok(())
 }
 
+pub(super) fn band_question(world: &World, owner: &DocumentContext, revision: u64) -> Option<Band> {
+    let state = current_print(world, owner, revision)?;
+    heights::question(state)
+}
+
+pub(super) fn zone_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Reading> {
+    let state = current_print(world, owner, revision)?;
+    modifiers::zone_geometry::read(world, state)
+}
+
+fn current_print<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<&'a State> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref() != Some(owner)
+        || state.loaded_revision != Some(revision)
+        || !world
+            .get_resource::<NativeRenderedDocument>()
+            .is_some_and(|d| d.owner == *owner && d.revision == revision)
+    {
+        return None;
+    }
+    Some(state)
+}
+
+// A draft may move without advancing the saved document revision.
+// This comparison stays local and is never included in the prompt.
+pub(super) fn zone_focus(world: &World) -> Option<String> {
+    let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    if state.height_scope && !state.height_editor.profile {
+        return heights::focus(state);
+    }
+    let zone = modifiers::zone_geometry::value(state)?;
+    serde_json::to_string(&(zone, state.dirty(), state.generation)).ok()
+}
+
+// Called alongside zone_question, after checking the document and revision.
+pub(super) fn walls(world: &World) -> Option<(u32, Option<u64>)> {
+    let state = world.get_resource::<State>()?;
+    let requested = state.draft.wall_count?;
+    let part = modifiers::base(state)?;
+    Some((requested, part["settings"]["wall_count"].as_u64()))
+}
+
+pub(super) fn answer_width(width: f32, side: f32) -> f32 {
+    (width * 0.26).clamp(220., 276.).min(width - side)
+}
+
 pub(super) fn zone_width(width: f32) -> f32 {
     (width * 0.36).clamp(300., 366.)
+}
+
+pub(super) fn workshop_repair(world: &World) -> Option<String> {
+    let rendered = world.get_resource::<NativeRenderedDocument>()?;
+    if let Some(edit) = feature::edit_question(world, &rendered.owner, rendered.revision) {
+        let n = measure::gate_number;
+        let line = match edit.band? {
+            BandChange::Review => "Check the layout and all copies.".into(),
+            BandChange::Top {
+                start, end, top, ..
+            }
+            | BandChange::Inside { start, end, top } => {
+                format!("Saved {}–{} mm · Trial top {} mm", n(start), n(end), n(top))
+            }
+        };
+        return Some(format!("Open tab · Trial only\n{line}"));
+    }
+    workshop_band(world)
+}
+
+pub(super) fn workshop_band(world: &World) -> Option<String> {
+    let rendered = world.get_resource::<NativeRenderedDocument>()?;
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || !state.height_scope
+        || state.height_editor.profile
+        || state.owner.as_ref() != Some(&rendered.owner)
+        || state.loaded_revision != Some(rendered.revision)
+    {
+        return None;
+    }
+    Some(format!(
+        "Open tab · Body {}\n{}",
+        state.body,
+        heights::guide(state)
+    ))
+}
+
+pub(super) fn workshop_walls(world: &World) -> Option<String> {
+    let d = world.get_resource::<NativeRenderedDocument>()?;
+    let reading = zone_question(world, &d.owner, d.revision)?;
+    let state = world.get_resource::<State>()?;
+    let comparison = compare(state, Field::Walls, modifiers::base(state)?)?;
+    let count = state
+        .draft
+        .wall_count
+        .map_or_else(|| "blank".to_string(), |n| n.to_string());
+    Some(format!(
+        "Open tab · Zone field {count}\n{comparison}\n{}",
+        reading.caption()
+    ))
+}
+
+pub(super) fn workshop_zone(world: &World) -> Option<String> {
+    use limo_cad_core::PrintModifierPrimitiveDto as Shape;
+    let d = world.get_resource::<NativeRenderedDocument>()?;
+    let reading = zone_question(world, &d.owner, d.revision)?;
+    let zone = modifiers::zone_geometry::value(world.get_resource::<State>()?)?;
+    let n = measure::gate_number;
+    let shape = match zone.primitive {
+        Shape::Box { size_mm: [a, b, c] } if a == b && b == c => format!("Cube · {} mm", n(a)),
+        Shape::Box { .. } => "Box".into(),
+        Shape::Cylinder { radius_mm, .. } => format!("Cylinder · R {} mm", n(radius_mm)),
+    };
+    Some(format!("Open tab · {shape}\n{}", reading.caption()))
 }
 
 pub(crate) fn docked(world: &World) -> bool {
     world
         .get_resource::<State>()
         .is_some_and(|s| s.visible && !(s.height_scope && s.height_editor.profile))
+}
+
+pub(crate) fn local_zone_active(world: &World) -> bool {
+    world.get_resource::<State>().is_some_and(|s| {
+        s.visible && (s.modifier_scope || (s.height_scope && !s.height_editor.profile))
+    })
 }
 
 pub(crate) fn caption(world: &World) -> Option<String> {

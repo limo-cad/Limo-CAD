@@ -19,6 +19,9 @@ pub(crate) struct Location {
 #[derive(Clone, Copy)]
 pub(crate) struct BlockShape {
     pub bounds: [[f64; 2]; 3],
+    pub body: u64,
+    pub sketch: u64,
+    pub pull: u64,
 }
 
 impl BlockShape {
@@ -44,7 +47,7 @@ impl Location {
             owner: doc.owner.clone(),
             revision: doc.revision,
         };
-        let (tree, _) = history::snapshot(world, &receipt)?;
+        let (tree, _) = history::for_annie(world, &receipt)?;
         let model = native_viewport::interface_geometry(world);
         if !model.scene.errors.is_empty()
             || model.active_sketch.is_some()
@@ -77,6 +80,9 @@ impl Location {
         let pair = |i| plane_pair(&body.faces, i);
         let shape = BlockShape {
             bounds: [pair(0)?, pair(1)?, pair(2)?],
+            body: body.id.0,
+            sketch: tree.features[0].id.0,
+            pull: tree.features[1].id.0,
         };
         shape
             .size()
@@ -115,7 +121,7 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
         owner: doc.owner.clone(),
         revision: doc.revision,
     };
-    let (tree, _) = history::snapshot(world, &receipt)?;
+    let (tree, _) = history::for_annie(world, &receipt)?;
     let steps = &tree.features;
     let at = tree.rollback_index;
     let total = steps.len();

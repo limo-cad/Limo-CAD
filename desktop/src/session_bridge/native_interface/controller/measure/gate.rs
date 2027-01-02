@@ -9,8 +9,15 @@ mod compare;
 mod inside;
 #[path = "gate_tilt.rs"]
 mod tilt;
+pub(super) use compare::best;
 use compare::{comparison, routes};
 pub(super) use inside::Turn as GateTurn;
+pub(in super::super) struct Choice {
+    pub pass: Pass,
+    pub axes: [&'static str; 2],
+    pub ties: usize,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
     Open,
@@ -54,6 +61,12 @@ impl Pass {
         let [w, h] = self.spare();
         w.min(h)
     }
+    pub fn rolled(self) -> Self {
+        Self {
+            body: [self.body[1], self.body[0]],
+            ..self
+        }
+    }
     pub fn clears(self) -> bool {
         self.limit() > RESOLUTION
     }
@@ -85,6 +98,14 @@ fn axes(axis: usize, rolled: bool) -> [usize; 2] {
     axes
 }
 impl Gate {
+    pub(super) fn delivery(opening: [f64; 2], rolled: bool) -> Self {
+        Self {
+            fields: opening.map(|d| d.to_string()),
+            rolled,
+            checked: true,
+            ..Default::default()
+        }
+    }
     fn axes(&self) -> [usize; 2] {
         axes(self.axis, self.rolled)
     }
@@ -136,7 +157,18 @@ impl Gate {
     pub(super) fn turning(&self, pass: Pass) -> Option<GateTurn> {
         self.pose.map(|t| t.check(pass))
     }
+    pub(super) fn checked(&self) -> bool {
+        self.checked
+    }
 }
+pub(super) fn result(state: &State) -> Option<Pass> {
+    state
+        .gate
+        .as_ref()
+        .filter(|g| g.checked && !g.comparing)?
+        .trial(size(state)?)
+}
+
 pub(super) fn act(
     state: &mut State,
     action: Action,

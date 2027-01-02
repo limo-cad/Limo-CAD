@@ -298,7 +298,7 @@ pub(in super::super) fn drawing_span(world: &World, look: Vec3) -> Option<Drawin
     {
         return None;
     }
-    visible_measurement(world, state)?;
+    workshop_current(world, state)?;
     let scene = native_viewport::interface_geometry(world).scene;
     if !scene.errors.is_empty()
         || state.selections.iter().any(|s| {

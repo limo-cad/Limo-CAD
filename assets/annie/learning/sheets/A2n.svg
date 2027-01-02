@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2n · Which arm can we use?</title>
+<desc>Compare two flag paths using a thread. Take one order card at a time. Decide whether to keep the turn, keep the pin spacing or send both ideas back.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#183043">
+<rect x="36" y="28" width="48" height="26" fill="#183043"/>
+<text x="46" y="46" font-size="14" font-weight="700" fill="white">A2n</text>
+<g font-weight="700" font-size="12" fill="#00675b">
+<text x="96" y="46">ANNIE   /   SHOP ORDERS</text>
+<text x="518" y="46">LIMO CAD</text>
+</g>
+<text x="36" y="93" font-family="Corbel, sans-serif" font-size="32" font-weight="700" textLength="534">Which arm can we use?</text>
+<g font-size="16">
+<text x="36" y="121" textLength="537">Hold P. The flag rides on F. It must travel 15 to 16 mm along the curve.</text>
+<text x="36" y="143" textLength="537">Is one trip longer? Could they be too close to tell on paper?</text>
+</g>
+<g fill="#f1f6f6">
+<rect x="36" y="161" width="263" height="230" rx="8"/>
+<rect x="313" y="161" width="263" height="230" rx="8"/>
+</g>
+<g fill="#00675b" font-weight="700" font-size="15">
+<text x="51" y="185">A    Keep the turn</text>
+<text x="328" y="185">B    Keep the pin spacing</text>
+</g>
+<g fill="#ffffff" stroke="#183043" stroke-width="1.6">
+<rect x="88" y="310" width="130.7" height="32" rx="3"/>
+<path d="M355 248 H387 V310 H512 V342 H355 Z"/>
+</g>
+<g fill="none" stroke="#647b88" stroke-width="1.3" stroke-dasharray="4 3">
+<path d="M104 326 V227.3 M371 326 L411.696 207.8102"/>
+</g>
+<g fill="none" stroke="#00675b" stroke-width="3.4" stroke-linecap="round">
+<path d="M202.7 326 A98.7 98.7 0 0 0 104 227.3"/>
+<path d="M496 326 A125 125 0 0 0 411.696 207.8102"/>
+</g>
+<g fill="#183043">
+<circle cx="104" cy="326" r="5"/><circle cx="371" cy="326" r="5"/>
+</g>
+<g fill="#ffcf77" stroke="#183043" stroke-width="1.5">
+<circle cx="202.7" cy="326" r="5"/><circle cx="496" cy="326" r="5"/>
+<circle cx="104" cy="227.3" r="4"/><circle cx="411.696" cy="207.8102" r="4"/>
+</g>
+<circle cx="371" cy="263.5" r="5" fill="white" stroke="#183043" stroke-width="1.5"/>
+<g font-size="14" font-weight="700">
+<text x="99" y="360">P</text><text x="199" y="360">F</text>
+<text x="366" y="360">P</text><text x="492" y="360">F</text>
+<text x="111" y="300">90°</text><text x="402" y="300">71°</text>
+<text x="51" y="379">P to F   9.87 mm</text><text x="328" y="379">P to F   12.5 mm</text>
+</g>
+<g font-size="15">
+<text x="36" y="416" textLength="536">Trace between the dot centers with thread. Lay it straight from zero.</text>
+<text x="36" y="437" textLength="536">The paths and the ruler are enlarged together. Ignore hole widths.</text>
+</g>
+<rect x="204" y="453" width="10" height="21" fill="#ffcf77" stroke="#91551a" stroke-width="1"/>
+<path d="M54 466 H254 M54 455 V474 M104 460 V474 M154 460 V474 M204 455 V474 M214 455 V474 M254 455 V474" stroke="#183043" fill="none" stroke-width="1.7"/>
+<g font-size="13" text-anchor="middle">
+<text x="54" y="489">0</text><text x="104" y="489">5</text><text x="154" y="489">10</text>
+<text x="209" y="489" font-weight="700">15-16</text><text x="254" y="489">20</text>
+</g>
+<text x="286" y="467" font-size="14" font-weight="700">Which marks land in the band?</text>
+<text x="286" y="486" font-size="13" textLength="283">Use Turn in Measure for a close call.</text>
+<text x="36" y="529" font-size="20" font-weight="700">Take one order</text>
+<text x="36" y="550" font-size="15" textLength="535">Cover the other two. Pick A, B, both or neither. Show what ruled one out.</text>
+<g fill="none" stroke="#627581" stroke-dasharray="5 3" stroke-width="1.15">
+<rect x="36" y="568" width="174" height="114"/>
+<rect x="219" y="568" width="174" height="114"/>
+<rect x="402" y="568" width="174" height="114"/>
+</g>
+<g font-size="15" font-weight="700" fill="#00675b">
+<text x="48" y="592">1    Fixed stop</text><text x="231" y="592">2    Fixed pins</text><text x="414" y="592">3    Both fixed</text>
+</g>
+<g font-size="14">
+<text x="48" y="618" textLength="150">Keep a quarter turn.</text>
+<text x="48" y="639" textLength="150">We can move a pin.</text>
+<text x="231" y="618" textLength="150">The pins must stay</text>
+<text x="231" y="639" textLength="150">12.5 mm apart. We</text>
+<text x="231" y="660" textLength="150">can change the stop.</text>
+<text x="414" y="618" textLength="150">Keep the pins 12.5 mm</text>
+<text x="414" y="639" textLength="150">apart. Turn a quarter.</text>
+<text x="414" y="660" textLength="150">What would you ask?</text>
+</g>
+<text x="36" y="713" font-size="15" font-weight="700">New job</text>
+<text x="36" y="735" font-size="15" textLength="539">Order 3 now needs 19 to 20 mm. Can the original arm do it? Test your guess.</text>
+<text textLength="534" x="36" y="760" font-size="12" fill="#425c6a">An adult can cut the cards. Use the numbers for pin spacing.</text>
+</g>
+</svg>

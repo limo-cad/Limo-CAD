@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2m · Which one do we send?</title>
+<desc>Two versions both end at Hole1 in step three. The copy from disk has a 6.3 mm opening. The working version has a 7.5 mm opening. Two detachable width strips represent rods of 6 and 7 mm on the same enlarged scale. Match a pin to a job and check your choice on the model.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#183443" font-family="Calibri">
+<rect x="36" y="29" width="44" height="27" fill="#183443"/>
+<text font-family="Calibri" x="43" y="48" font-size="15" font-weight="700" fill="white">A2m</text>
+<text font-family="Calibri" x="94" y="47" font-size="12" font-weight="700" fill="#006b61">ANNIE   /   CHOOSING A VERSION</text>
+<text font-family="Calibri" x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text font-family="Calibri" x="36" y="88" font-size="28" font-weight="700">Which one do we send?</text>
+<g font-size="14">
+<text font-family="Calibri" x="36" y="113">A plate slides on a 6 mm rod. Both holes go through. We want less sideways play.</text>
+<text font-family="Calibri" x="36" y="133">Which version leaves less room to wiggle? Point first. What could change your mind?</text>
+</g>
+<rect x="36" y="151" width="262" height="241" rx="8" fill="#edf4f5"/>
+<rect x="314" y="151" width="262" height="241" rx="8" fill="#edf4f5"/>
+<g font-size="14" text-anchor="middle" font-weight="700">
+<text font-family="Calibri" x="167" y="175">A    /    Copy from disk</text>
+<text font-family="Calibri" x="445" y="175">B    /    Working tab</text>
+</g>
+<g stroke="#183443" stroke-width="1.6" fill="white">
+<circle cx="167" cy="266" r="59.85"/>
+<circle cx="445" cy="266" r="71.25"/>
+</g>
+<g stroke="#007363" stroke-width="2" fill="none">
+<path d="M107.15 266H226.85M107.15 258v16M226.85 258v16M167 255v22"/>
+<path d="M373.75 266h142.5M373.75 258v16M516.25 258v16M445 255v22"/>
+</g>
+<g text-anchor="middle" font-size="14" font-weight="700" fill="#006b61">
+<text font-family="Calibri" x="167" y="351">6.3 mm across</text>
+<text font-family="Calibri" x="445" y="351">7.5 mm across</text>
+</g>
+<g text-anchor="middle" font-size="12">
+<text font-family="Calibri" x="167" y="376">3 / 3    ·    Sketch     Extrude1     Hole1</text>
+<text font-family="Calibri" x="445" y="376">3 / 3    ·    Sketch     Extrude1     Hole1</text>
+</g>
+<text font-family="Calibri" x="36" y="419" font-size="15" font-weight="700">Check the widths</text>
+<g font-size="13">
+<text font-family="Calibri" x="36" y="441">Cut out the strips with a grown-up. Lay the top edge along the green line.</text>
+<text font-family="Calibri" x="36" y="459">Match the middle marks. Point to the space left at each end.</text>
+</g>
+<text font-family="Calibri" x="36" y="489" font-size="13" font-weight="700">My choice and why</text>
+<path d="M154 490H576" stroke="#536d79"/>
+<path d="M36 516H237M375 516H576" stroke="#536d79" stroke-dasharray="5 4"/>
+<text font-family="Calibri" x="306" y="520" text-anchor="middle" font-size="11" font-weight="700">HIDE THE NEXT JOB</text>
+<text font-family="Calibri" x="36" y="550" font-size="18" font-weight="700">A different rod</text>
+<g font-size="14">
+<text font-family="Calibri" x="36" y="573">This rod is 7 mm across. Which plate could slide on it in the model?</text>
+<text font-family="Calibri" x="36" y="593">If someone says “Always send the newest one,” what could you show them?</text>
+</g>
+<text font-family="Calibri" x="36" y="620" font-size="13" font-weight="700">I would check</text>
+<path d="M125 621H576" stroke="#536d79"/>
+<text font-family="Calibri" x="36" y="651" font-size="12">Partner      [   ] Watched      [   ] With a hint      [   ] New job alone      [   ] Unsure</text>
+<path d="M30 673H582" stroke="#536d79" stroke-dasharray="3 3"/>
+<g fill="#fce5bb" stroke="#743b0c" stroke-width="1">
+<rect x="42" y="700" width="114" height="40"/>
+<rect x="191" y="700" width="133" height="40"/>
+</g>
+<path d="M99 700v10M257.5 700v10" stroke="#743b0c" stroke-width="2"/>
+<g font-size="14" font-weight="700" text-anchor="middle">
+<text font-family="Calibri" x="99" y="728">6 mm</text><text font-family="Calibri" x="257.5" y="728">7 mm</text>
+</g>
+<g font-size="12">
+<text font-family="Calibri" x="350" y="703" font-weight="700">Enlarged paper widths</text>
+<text font-family="Calibri" x="350" y="721">Use only with the drawings above.</text>
+<text font-family="Calibri" x="350" y="739">A print needs a separate fit check.</text>
+</g></g></svg>

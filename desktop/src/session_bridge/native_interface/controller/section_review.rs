@@ -15,7 +15,9 @@ mod preview;
 mod reading;
 mod rim;
 pub(super) use rim::Trace;
+mod room;
 mod whole;
+pub(super) use reading::{last_cut, try_line, LastCut, Trial};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Field {
@@ -29,6 +31,7 @@ pub(crate) enum Field {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
     Open,
+    OpenDraft,
     OpenRim(usize),
     Field(Field),
     CopySvg,
@@ -39,6 +42,7 @@ pub(crate) enum Command {
     Recheck,
     Whole,
     Nearby,
+    Room(room::Action),
     Bodies,
     ToggleBody(u64),
     AllBodies(bool),
@@ -416,16 +420,15 @@ pub(crate) fn reduce(
 ) -> Result<Value, String> {
     handle.validate_action(action)?;
     let receipt = bridge.native_document_receipt(engine, &action.context)?;
-    if matches!(command, Command::Open | Command::OpenRim(_)) {
+    if matches!(
+        command,
+        Command::Open | Command::OpenDraft | Command::OpenRim(_)
+    ) {
         if !super::super::is_activation(&action.control.input) {
             return Err("Activate Section Analysis".into());
         }
         let rim = if let Command::OpenRim(index) = *command {
-            if !world
-                .get_resource::<NativeRenderedDocument>()
-                .is_some_and(|doc| doc.owner == receipt.owner && doc.revision == receipt.revision)
-                || worker::busy(world)
-            {
+            if !annie_live::installed(world, &receipt) || worker::busy(world) {
                 return Err("Wait for the imported body to finish.".into());
             }
             Some(
@@ -441,6 +444,19 @@ pub(crate) fn reduce(
         } else {
             None
         };
+        let draft = if *command == Command::OpenDraft {
+            let Some(annie_creative::Kind::Clearance { line, .. }) =
+                annie_creative::draft_kind(world, &receipt.owner, receipt.revision)
+            else {
+                return Err("The draft changed. Choose the pair and line again.".into());
+            };
+            if !annie_live::installed(world, &receipt) {
+                return Err("Wait for the current solids.".into());
+            }
+            Some(line)
+        } else {
+            None
+        };
         let scene = engine.solid_scene_snapshot();
         let selected = native_viewport::interface_view(world)
             .2
@@ -453,6 +469,7 @@ pub(crate) fn reduce(
             .or(scene.bodies.first())
             .ok_or("Create a solid body first")?;
         let mut state = world.remove_resource::<State>().unwrap_or_default();
+        world.remove_resource::<LastCut>();
         state.preview = None;
         state.reset_controls("Updating section…");
         if state.owner.as_ref() != Some(&receipt.owner) {
@@ -485,7 +502,10 @@ pub(crate) fn reduce(
         state.show_diagram = false;
         state.units = engine.document_units();
         state.offset = "0".into();
-        if let (Some((centre, normal)), Command::OpenRim(index)) = (rim, *command) {
+        if let Some(line) = draft {
+            state.recheck = None;
+            line.apply(&mut state, &scene);
+        } else if let (Some((centre, normal)), Command::OpenRim(index)) = (rim, *command) {
             // A plane through the centre, as close to axial as the three
             // world planes allow. Prefer a vertical view when there's a tie.
             let n = normal.abs();
@@ -517,6 +537,9 @@ pub(crate) fn reduce(
         .ok_or("Open Section Analysis")?;
     if !state.controls_current(&action.context, receipt.revision, generation) {
         return Err("The section controls or source model changed; inspect again".into());
+    }
+    if let Command::Room(request) = command {
+        return room::act(world, receipt, *request, &action.control.input);
     }
     if let Command::Field(field) = command {
         let value = if let ControlInput::SetValue(value) = &action.control.input {
@@ -734,6 +757,13 @@ pub(crate) fn synchronize(
 ) -> Result<(), String> {
     let mut state = world.remove_resource::<State>().unwrap_or_default();
     state.widgets.begin();
+    if world.get_resource::<LastCut>().is_some_and(|cut| {
+        !annie_live::installed(world, &cut.receipt)
+            || cut.receipt.owner != *owner
+            || workbench::workspace(world) != workbench::Workspace::Solid
+    }) {
+        world.remove_resource::<LastCut>();
+    }
     let result = (|| {
         if state.owner.as_ref() != Some(owner) {
             state.visible = false;
@@ -819,12 +849,14 @@ pub(super) fn leave_for_edit(world: &mut World) {
         Recheck::read(s)
     });
     if escape(world) {
+        world.remove_resource::<LastCut>();
         world.resource_mut::<State>().recheck = recheck;
     }
 }
 
 pub(crate) fn escape(world: &mut World) -> bool {
     if active(world) {
+        reading::remember(world);
         let s = world.resource::<State>();
         if let (Some((index, _)), Some(owner), Some(trace), Some(report)) = (
             s.rim,

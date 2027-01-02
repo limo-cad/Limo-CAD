@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>D1e · Can the gate swing?</title>
+<desc>Two top views. Put the circle on the pivot. Turn the paper gate through a quarter turn. The square post is farther from the pivot on the second plan.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">D1e</text>
+<text font-family="Calibri, sans-serif" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   THE MOTION SHOP</text>
+<text font-family="Calibri, sans-serif" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Can the gate swing?</text>
+<text font-family="Calibri, sans-serif" x="36" y="123" font-size="16" fill="#182F3D">Match the circles. Turn to the dotted stop.</text>
+<text font-family="Calibri, sans-serif" x="36" y="146" font-size="16" fill="#182F3D">Both ends look clear. Can the arm hit the post?</text>
+<path d="M36 164H576" stroke="#91ACB5"/>
+<text font-family="Calibri, sans-serif" x="38" y="188" font-size="13" fill="#047464" font-weight="700">A   /   GATE</text>
+<g transform="translate(72 410)">
+<rect x="-14" y="-154" width="28" height="168" stroke="#406779" stroke-dasharray="5 3" fill="#F0F5F7" stroke-width="1.6"/>
+<rect x="-14" y="-14" width="168" height="28" fill="#E7F3EF" stroke="#047464" stroke-width="1.5"/>
+<rect x="49" y="-119" width="70" height="70" fill="#FFE6C2" stroke="#AD440E" stroke-width="1.5"/>
+<text font-family="Calibri, sans-serif" x="66" y="-79" font-size="14" fill="#833608" font-weight="700">POST</text>
+<text font-family="Calibri, sans-serif" x="35" y="5" font-size="14" fill="#047464" font-weight="700">START</text>
+<circle cx="0" cy="0" r="6" fill="#fff" stroke="#047464" stroke-width="2"/><path d="M-3 0h6M0 -3v6" stroke="#047464" stroke-width="1.4"/>
+</g>
+<text font-family="Calibri, sans-serif" x="38" y="454" font-size="14" fill="#182F3D">My guess</text>
+<path d="M129 455h135" stroke="#406779"/><text font-family="Calibri, sans-serif" x="38" y="486" font-size="14" fill="#182F3D">I saw</text>
+<path d="M129 487h135" stroke="#406779"/>
+<text font-family="Calibri, sans-serif" x="314" y="188" font-size="13" fill="#047464" font-weight="700">B   /   REACH</text>
+<g transform="translate(348 410)">
+<rect x="-14" y="-154" width="28" height="168" stroke="#406779" stroke-dasharray="5 3" fill="#F0F5F7" stroke-width="1.6"/>
+<rect x="-14" y="-14" width="168" height="28" fill="#E7F3EF" stroke="#047464" stroke-width="1.5"/>
+<rect x="126" y="-196" width="70" height="70" fill="#FFE6C2" stroke="#AD440E" stroke-width="1.5"/>
+<text font-family="Calibri, sans-serif" x="143" y="-156" font-size="14" fill="#833608" font-weight="700">POST</text>
+<text font-family="Calibri, sans-serif" x="35" y="5" font-size="14" fill="#047464" font-weight="700">START</text>
+<circle cx="0" cy="0" r="6" fill="#fff" stroke="#047464" stroke-width="2"/><path d="M-3 0h6M0 -3v6" stroke="#047464" stroke-width="1.4"/>
+</g>
+<text font-family="Calibri, sans-serif" x="314" y="454" font-size="14" fill="#182F3D">My guess</text>
+<path d="M405 455h135" stroke="#406779"/><text font-family="Calibri, sans-serif" x="314" y="486" font-size="14" fill="#182F3D">I saw</text>
+<path d="M405 487h135" stroke="#406779"/>
+<rect x="36" y="516" width="540" height="105" rx="6" fill="#E7F3EF"/>
+<text font-family="Calibri, sans-serif" x="50" y="541" font-size="13" fill="#047464" font-weight="700">CHECK A COPY IN CAD</text>
+<text font-family="Calibri, sans-serif" x="50" y="565" font-size="15" fill="#182F3D">Pick an angle from 0 to 90 degrees. Use Check gap.</text>
+<text font-family="Calibri, sans-serif" x="50" y="586" font-size="15" fill="#182F3D">One hit settles it. What if you miss?</text>
+<text font-family="Calibri, sans-serif" x="50" y="607" font-size="15" fill="#182F3D">Add a post the arm hits but misses at Halfway.</text>
+<path d="M24 647H588" stroke="#406779" stroke-dasharray="5 4"/>
+<text font-family="Calibri, sans-serif" x="36" y="679" font-size="13" fill="#047464" font-weight="700">LOOSE ARM   /   ADULT CUTS THE OUTLINE</text>
+<rect x="40" y="703" width="168" height="28" fill="#E7F3EF" stroke="#047464" stroke-width="1.4" stroke-dasharray="4 2"/>
+<circle cx="54" cy="717" r="6" fill="#fff" stroke="#047464" stroke-width="2"/><path d="M51 717h6M54 714v6" stroke="#047464" stroke-width="1.4"/>
+<text font-family="Calibri, sans-serif" x="86" y="722" font-size="14" fill="#047464" font-weight="700">ARM</text>
+<text font-family="Calibri, sans-serif" x="236" y="705" font-size="14" fill="#182F3D">Hold the circles together.</text>
+<text font-family="Calibri, sans-serif" x="236" y="726" font-size="14" fill="#182F3D">Turn the arm. Or trace it on thin</text>
+<text font-family="Calibri, sans-serif" x="236" y="747" font-size="14" fill="#182F3D">paper and turn the whole tracing.</text>
+</g>
+</svg>

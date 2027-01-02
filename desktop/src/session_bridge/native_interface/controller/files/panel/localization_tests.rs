@@ -64,7 +64,14 @@ fn overflowing_tabs_keep_navigation_clear_of_mcp_and_neighboring_controls() {
                 .map(|(_, (id, _))| bounds(world, *id).1)
                 .reduce(f32::max)
                 .unwrap();
-            for key in ["help", "mcp", "previous-tab", "next-tab", "scripts"] {
+            for key in [
+                "annie-toggle",
+                "help",
+                "mcp",
+                "previous-tab",
+                "next-tab",
+                "scripts",
+            ] {
                 if last && key == "next-tab" {
                     continue;
                 }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3d · Which piece would you check?</title>
+<desc>A pin catches in one guide. Point to a swap before looking at the next report. Decide which part to inspect first.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">C3d</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   PART DETECTIVES</text>
+<text x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="29" font-weight="700">Which piece would you check?</text>
+<text x="37" y="121" font-size="15">Two pins. Two guides. A catches in guide 1.</text>
+<rect x="36" y="139" width="540" height="78" rx="6" fill="#E4F2EF"/>
+<g fill="#047464" font-size="13" font-weight="700"><text x="52" y="161">01   MAKE A BET</text><text x="36" y="251">02   CHANGE ONE PART</text><text x="36" y="521">03   TRY TO CHANGE YOUR MIND</text></g>
+<g font-size="14"><text x="52" y="183">Point to the part you want to keep. Touch the swap</text><text x="52" y="202">you want to try. What would surprise you?</text>
+<text x="36" y="274">Use an invented report. Mark a stop with X. Draw an</text><text x="36" y="293">arrow if the pin goes through. Leave unseen pairs blank.</text></g>
+<g fill="#ECF1F5"><rect x="36" y="310" width="112" height="172" rx="4"/><rect x="155" y="310" width="207" height="43" rx="4"/><rect x="369" y="310" width="207" height="43" rx="4"/></g>
+<g font-size="15" font-weight="700"><text x="241" y="337">Guide 1</text><text x="455" y="337">Guide 2</text><text x="95" y="394">A</text><text x="95" y="455">B</text></g>
+<g stroke="#234A61" stroke-width="2" fill="none">
+<path d="M174 318h39v27h-39zm12 13a7 7 0 1 0 14 0a7 7 0 1 0-14 0 M388 318h39v27h-39zm12 13a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/>
+<path d="M48 376h8v26h-8zm8 8h29v10H56 M48 437h8v26h-8zm8 8h29v10H56"/>
+</g>
+<path stroke="#92ACB5" fill="none" d="M155 360h421v122H155Z M365 360v122 M155 421h421"/>
+<rect x="156" y="361" width="208" height="59" fill="#FFF0DC"/>
+<path d="M247 378l24 24m0-24l-24 24" stroke="#A34617" stroke-width="5" stroke-linecap="round"/>
+<g font-size="14"><text x="36" y="549">I would check __________ first. My clue was __________.</text>
+<text x="36" y="575">New report. A and B catch in 1. Both pass in 2.</text><text x="36" y="597">Does your first idea still work? What could you measure?</text></g>
+<rect x="36" y="620" width="540" height="113" rx="6" fill="#E4F2EF"/>
+<text x="52" y="643" font-size="13" font-weight="700" fill="#047464">04   CHECK THE DRAWING</text>
+<g font-size="14"><text x="52" y="667">Open FitCoupon. Measure the inside rim. Try a 6 mm</text><text x="52" y="687">pin. Choose Pin gap, Check gaps, then Swaps. Could</text><text x="52" y="707">a ridge catch even with spare room on the drawing?</text></g>
+<text x="36" y="758" font-size="11">Practice only. Keep real observations on a separate record.</text>
+</g>
+</svg>

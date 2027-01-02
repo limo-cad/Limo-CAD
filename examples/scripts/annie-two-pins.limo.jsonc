@@ -1,0 +1,312 @@
+{
+  "$schema": "./limo-cad-script.schema.json",
+  "version": 1,
+  "name": "Annie: Will both pins fit?",
+  "starting_state": "empty",
+  "steps": [
+    {
+      "call": {
+        "group": "document/files",
+        "operation": "cad_set_document_name",
+        "arguments": {
+          "name": "Will both pins fit?"
+        }
+      }
+    },
+    {
+      "chapter": "Lid layout",
+      "note": "Watch the long direction of the slot on the right.",
+      "duration_ms": 540
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "Lid layout",
+          "plane": {
+            "type": "origin_plane",
+            "plane": "xy"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/selection",
+        "operation": "sketch_set_grid_snap",
+        "arguments": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle",
+        "arguments": {
+          "mode": "two_point",
+          "p1": {
+            "x": 0,
+            "y": 0
+          },
+          "p2": {
+            "x": 48,
+            "y": 20
+          },
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_circle_locked",
+        "arguments": {
+          "mode": "center_diameter",
+          "anchor": {
+            "x": 12,
+            "y": 10
+          },
+          "edge_hint": {
+            "x": 15.15,
+            "y": 10
+          },
+          "diameter_mm": 6.3,
+          "diameter_text": "6.3",
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_slot",
+        "arguments": {
+          "mode": "center_to_center",
+          "p1": {
+            "x": 36.4,
+            "y": 9.5
+          },
+          "p2": {
+            "x": 36.4,
+            "y": 10.5
+          },
+          "cursor": {
+            "x": 39.55,
+            "y": 10
+          },
+          "width_mm": 6.3,
+          "width_text": "6.3",
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Lid layout",
+          "profile_indices": [
+            0
+          ],
+          "operation": "new_body",
+          "extent": {
+            "type": "distance",
+            "distance": 4
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    {
+      "chapter": "First pin",
+      "note": "I’ll start with our left pin in the middle of its hole.",
+      "duration_ms": 540
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "First pin",
+          "plane": {
+            "type": "origin_plane",
+            "plane": "xy"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/selection",
+        "operation": "sketch_set_grid_snap",
+        "arguments": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_circle_locked",
+        "arguments": {
+          "mode": "center_diameter",
+          "anchor": {
+            "x": 12,
+            "y": 10
+          },
+          "edge_hint": {
+            "x": 15,
+            "y": 10
+          },
+          "diameter_mm": 6,
+          "diameter_text": "6",
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "First pin",
+          "profile_indices": [
+            0
+          ],
+          "operation": "new_body",
+          "extent": {
+            "type": "distance",
+            "distance": 4
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    {
+      "chapter": "Second pin",
+      "note": "The second pin must stay 24 mm from the first.",
+      "duration_ms": 540
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "Second pin",
+          "plane": {
+            "type": "origin_plane",
+            "plane": "xy"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/selection",
+        "operation": "sketch_set_grid_snap",
+        "arguments": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_circle_locked",
+        "arguments": {
+          "mode": "center_diameter",
+          "anchor": {
+            "x": 36,
+            "y": 10
+          },
+          "edge_hint": {
+            "x": 39,
+            "y": 10
+          },
+          "diameter_mm": 6,
+          "diameter_text": "6",
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Second pin",
+          "profile_indices": [
+            0
+          ],
+          "operation": "new_body",
+          "extent": {
+            "type": "distance",
+            "distance": 4
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "document/appearance",
+        "operation": "project_set_visibility",
+        "arguments": {
+          "hidden_body_ids": [],
+          "hidden_datum_plane_ids": [],
+          "hidden_sketch_names": [
+            "Lid layout",
+            "First pin",
+            "Second pin"
+          ]
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "solid/check",
+        "operation": "cad_compare_solids",
+        "arguments": {}
+      },
+      "expect": {
+        "/body_count": 3,
+        "/error_count": 0
+      }
+    },
+    {
+      "view": "top",
+      "fit": true,
+      "duration_ms": 200
+    }
+  ]
+}

@@ -14,6 +14,9 @@ mod modify_preview;
 mod palette;
 mod projection;
 pub(crate) use palette::PaletteCommand;
+pub(crate) use projection::{
+    question as projection_question, reading as projection_number, LinkQuestion, LinkReading,
+};
 mod constraints;
 pub(crate) use constraints::Relation;
 mod forms;
@@ -174,6 +177,14 @@ impl SketchSlot {
         p.distance(a + line * t)
     }
 
+    pub(crate) fn margins(self, pin: f64, along: f64, across: f64) -> [f64; 2] {
+        let offset = self.offset(bevy::math::DVec2::new(along, across));
+        [
+            (self.diameter - pin) * 0.5,
+            (self.width - pin) * 0.5 - offset,
+        ]
+    }
+
     pub(crate) fn web(self) -> f64 {
         self.offset(bevy::math::DVec2::ZERO) - (self.width + self.diameter) * 0.5
     }
@@ -220,6 +231,14 @@ pub(crate) fn dimension_info<'a>(
         return None;
     }
     e.interaction.links.info.as_ref()
+}
+
+pub(crate) fn size_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<(u64, SizeReading)> {
+    size_report(world, owner, revision).map(|(serial, reading, _)| (serial, reading))
 }
 
 pub(crate) fn size_report<'a>(

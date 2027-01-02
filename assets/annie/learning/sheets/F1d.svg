@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>F1d · Which way can it miss?</title>
+<desc>Magnified maps for the second pin centre. A circle has a radius of 0.15 mm. The other map extends it 0.2 mm to the right. Compare a move right with a move up.</desc>
+<rect width="612" height="792" fill="#ffffff"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="45" y="48" font-size="15" font-weight="700" fill="white">F1d</text>
+<text font-family="Calibri" x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   FIT AND LOCATION</text>
+<text font-family="Calibri" x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text font-family="Calibri" x="36" y="88" font-size="29" font-weight="700">Which way can it miss?</text>
+<text font-family="Calibri" x="36" y="116" font-size="14">Hold pin 1 in the middle of its hole. Keep the lid straight. Only pin 2 moves on this map.</text>
+<text font-family="Calibri" x="36" y="136" font-size="14">Start at the cross. Will each lid go on if pin 2 sits four dots right? What about four dots up?</text>
+<g font-size="13" font-weight="700" fill="#047464">
+<text font-family="Calibri" x="47" y="174">A    ROUND OPENING</text>
+<text font-family="Calibri" x="322" y="174">B    SLOT ALONG THE PIN LINE</text>
+</g>
+<g fill="#f4f7f8" stroke="#b8c9d0">
+<rect x="36" y="187" width="261" height="184" rx="6"/><rect x="315" y="187" width="261" height="184" rx="6"/></g>
+<g fill="#cfece5" stroke="#047464" stroke-width="1.8">
+<circle cx="135" cy="282" r="45"/>
+<path d="M414 237H474A45 45 0 0 1 474 327H414A45 45 0 0 1 414 237Z"/></g>
+<g stroke="#647682" stroke-width="0.8">
+<path d="M60 282H253M135 207V357M339 282H532M414 207V357"/>
+</g>
+<g fill="#263d4c">
+<circle cx="75" cy="282" r="2.6"/>
+<circle cx="90" cy="282" r="2.6"/>
+<circle cx="105" cy="282" r="2.6"/>
+<circle cx="120" cy="282" r="2.6"/>
+<circle cx="150" cy="282" r="2.6"/>
+<circle cx="165" cy="282" r="2.6"/>
+<circle cx="180" cy="282" r="2.6"/>
+<circle cx="195" cy="282" r="2.6"/>
+<circle cx="210" cy="282" r="2.6"/>
+<circle cx="225" cy="282" r="2.6"/>
+<circle cx="240" cy="282" r="2.6"/>
+<circle cx="135" cy="222" r="2.6"/>
+<circle cx="135" cy="237" r="2.6"/>
+<circle cx="135" cy="252" r="2.6"/>
+<circle cx="135" cy="267" r="2.6"/>
+<circle cx="135" cy="297" r="2.6"/>
+<circle cx="135" cy="312" r="2.6"/>
+<circle cx="135" cy="327" r="2.6"/>
+<circle cx="135" cy="342" r="2.6"/>
+<circle cx="354" cy="282" r="2.6"/>
+<circle cx="369" cy="282" r="2.6"/>
+<circle cx="384" cy="282" r="2.6"/>
+<circle cx="399" cy="282" r="2.6"/>
+<circle cx="429" cy="282" r="2.6"/>
+<circle cx="444" cy="282" r="2.6"/>
+<circle cx="459" cy="282" r="2.6"/>
+<circle cx="474" cy="282" r="2.6"/>
+<circle cx="489" cy="282" r="2.6"/>
+<circle cx="504" cy="282" r="2.6"/>
+<circle cx="519" cy="282" r="2.6"/>
+<circle cx="414" cy="222" r="2.6"/>
+<circle cx="414" cy="237" r="2.6"/>
+<circle cx="414" cy="252" r="2.6"/>
+<circle cx="414" cy="267" r="2.6"/>
+<circle cx="414" cy="297" r="2.6"/>
+<circle cx="414" cy="312" r="2.6"/>
+<circle cx="414" cy="327" r="2.6"/>
+<circle cx="414" cy="342" r="2.6"/>
+</g>
+<g stroke="#9a4519" stroke-width="3"><path d="M128 282H142M135 275V289M407 282H421M414 275V289"/></g>
+<g font-size="12" font-weight="700"><text font-family="Calibri" x="148" y="219">UP</text><text font-family="Calibri" x="427" y="219">UP</text><text font-family="Calibri" x="207" y="272">RIGHT</text><text font-family="Calibri" x="526" y="272">RIGHT</text></g>
+<text font-family="Calibri" x="36" y="395" font-size="14" font-weight="700">The shaded patch shows where the centre of a 6 mm pin can go.</text>
+<text font-family="Calibri" x="36" y="416" font-size="14">One dot step is 0.05 mm. On the outline the pin touches. Outside it the pin hits the wall.</text>
+<text font-family="Calibri" x="36" y="437" font-size="14">The opening is 6.3 mm across. How much room is there on just one side at the cross?</text>
+<text font-family="Calibri" x="36" y="479" font-size="13" font-weight="700" fill="#047464">TRY THE TWO PLATES</text>
+<text font-family="Calibri" x="36" y="503" font-size="14">Open Matched and Sliding. Look from Top. Both start at 24.2 mm from the first centre.</text>
+<text font-family="Calibri" x="36" y="524" font-size="14">The next pair of pins is 24.4 mm apart. Which plate would you choose? Show where it fits.</text>
+<text font-family="Calibri" x="36" y="555" font-size="14">I would choose</text><path d="M129 558H256" stroke="#587884"/>
+<text font-family="Calibri" x="270" y="555" font-size="14">because</text><path d="M326 558H574" stroke="#587884"/>
+<text font-family="Calibri" x="36" y="595" font-size="13" font-weight="700" fill="#047464">A NEW ORDER</text>
+<text font-family="Calibri" x="36" y="619" font-size="14">Leave 0.04 mm at each wall. Try two dots up, then three. When would you change the width?</text>
+<text font-family="Calibri" x="36" y="641" font-size="14">Can you make a good case for a round opening? What must the lid keep from moving?</text>
+<path d="M36 676H576" stroke="#587884"/>
+<rect x="36" y="702" width="540" height="59" rx="6" fill="#fff1dc"/>
+<text font-family="Calibri" x="49" y="726" font-size="13" font-weight="700" fill="#783712">POINT OR TRACE</text>
+<text font-family="Calibri" x="49" y="746" font-size="13">Move a pencil tip from the cross. Use only its point. The map already allows for the pin size.</text>
+</g></svg>
