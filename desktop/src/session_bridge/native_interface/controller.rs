@@ -2914,7 +2914,7 @@ fn synchronize(
         .into_iter()
         .chain(files::modal(world).map(|name| Surface {
             name: name.into(),
-            text: None,
+            text: files::export_caption(world),
         }))
         .chain(state.close_pending.then(|| Surface {
             name: "close-document".into(),

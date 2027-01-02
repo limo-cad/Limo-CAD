@@ -387,6 +387,37 @@ impl NativeEngineHost {
         }
     }
 
+    /// Open a separate project from an isolated engine that has already rebuilt.
+    /// Failure keeps the active project and the prepared engine in place.
+    pub fn adopt_prepared_project_session(
+        &self,
+        session_id: &str,
+        prepared: &NativeEngineHost,
+    ) -> Result<(), String> {
+        validate_session_id(session_id)?;
+        if std::ptr::eq(self, prepared) {
+            return Err("A new tab needs an isolated model".into());
+        }
+        let mut workspace = self.inner.lock().map_err(|_| "Engine lock poisoned")?;
+        if workspace.sessions.contains_key(session_id)
+            || workspace.sessions.len() >= MAX_PROJECT_SESSIONS
+        {
+            return Err("No room for an additional project tab".into());
+        }
+        let mut prepared = prepared
+            .inner
+            .lock()
+            .map_err(|_| "Prepared engine lock poisoned")?;
+        let prepared_id = prepared.active_session_id.clone();
+        let project = prepared
+            .sessions
+            .remove(&prepared_id)
+            .ok_or("Idea already opened")?;
+        workspace.sessions.insert(session_id.to_owned(), project);
+        workspace.active_session_id = session_id.to_owned();
+        Ok(())
+    }
+
     /// Native project-session identity currently targeted by engine commands
     /// and inbox apply (`active_mut`).
     pub fn active_project_session_id(&self) -> String {
@@ -601,6 +632,12 @@ impl NativeEngineHost {
             .document()
             .settings()
             .units
+    }
+
+    /// Read on request, without moving the build cursor or replaying a feature.
+    pub fn history_links(&self) -> limo_cad_sketch::HistoryLinks {
+        let workspace = self.inner.lock().expect("engine lock poisoned");
+        workspace.active().manager.history_links()
     }
 
     /// Undo/Redo button availability does not need to copy feature payloads.

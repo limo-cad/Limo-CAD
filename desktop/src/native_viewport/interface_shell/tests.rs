@@ -7,6 +7,72 @@ pub(crate) fn publish_layout_once(world: &mut World, handle: NativeInterfaceHand
 }
 
 #[test]
+fn document_tab_keeps_revision_suffix_and_full_name_after_layout() {
+    use bevy::{asset::AssetPlugin, text::TextPlugin};
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), TextPlugin))
+        .init_resource::<Assets<Image>>()
+        .init_resource::<bevy::ui::ui_surface::UiSurface>()
+        .add_systems(Startup, crate::native_viewport::ui::load_system_font);
+    app.update();
+    app.update();
+    let assets = app.world().resource::<ViewportUiAssets>().clone();
+    let theme = ViewportUiTheme::from_palette(&crate::native_viewport::ViewportPalette::default());
+    let camera = app.world_mut().spawn_empty().id();
+    for name in ["Pin", "Pin guide — clearance comparison — version 02"] {
+        let tab = spawn_button(
+            &mut app.world_mut().commands(),
+            camera,
+            Node {
+                width: px(156.),
+                height: px(26.),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            InterfaceControl::button("document/session", name),
+            theme,
+            &assets,
+        );
+        app.world_mut().flush();
+        compact_label(app.world_mut(), tab, 28.);
+        let label = app.world().get::<InterfaceLabel>(tab).unwrap().0;
+        for _ in 0..2 {
+            app.update();
+            let world = app.world_mut();
+            world
+                .run_system_cached(bevy::ui::widget::measure_text_system)
+                .unwrap();
+            world.run_system_cached(bevy::ui::ui_layout_system).unwrap();
+            world
+                .run_system_cached(bevy::ui::widget::text_system)
+                .unwrap();
+            tab_style(world, tab);
+            if let Some(caption) = world.get::<InterfaceCaption>(tab).map(|c| c.0.clone()) {
+                world.get_mut::<Text>(label).unwrap().0 = caption;
+            }
+        }
+        let shown = &app.world().get::<Text>(label).unwrap().0;
+        if name == "Pin" {
+            assert_eq!(shown, name);
+        } else {
+            assert!(
+                shown.starts_with("Pin") && shown.contains('…') && shown.ends_with("02"),
+                "{shown}"
+            );
+        }
+        let layout = app
+            .world()
+            .get::<bevy::text::TextLayoutInfo>(label)
+            .unwrap();
+        assert!(layout.size.x <= 128. * layout.scale_factor);
+        assert_eq!(
+            app.world().get::<InterfaceControl>(tab).unwrap().label,
+            name
+        );
+    }
+}
+
+#[test]
 fn shared_controls_show_keyboard_focus_and_disabled_controls_ignore_hover() {
     let handle = NativeInterfaceHandle::new(|| {});
     let mut world = World::new();

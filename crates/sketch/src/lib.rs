@@ -39,7 +39,7 @@ mod plane;
 mod profile_identity;
 mod project;
 pub mod projection;
-pub use project::PROJECT_SCHEMA_VERSION;
+pub use project::{DEFAULT_PROJECT_SCHEMA_VERSION, PROJECT_SCHEMA_VERSION};
 mod session;
 mod sketch;
 mod solver;
@@ -84,8 +84,8 @@ pub use dto::{
     ReferenceMidpointDto, ScaleRequest, SegmentRequest, SetDimensionModeRequest,
     SetDimensionStyleRequest, SetGridSnapRequest, SetGridStepRequest, SketchDto, SlotMode,
     SlotRequest, SnapTarget, SplineRequest, ToggleFixBatchRequest, ToolResult, TrackingAxis,
-    TrackingGuideDto, TrimPreviewDto, TrimRequest, UndoResult, ViewCameraDto, ViewPartOffsetDto,
-    ViewportSnapContext,
+    TrackingGuideDto, TrimPreviewDto, TrimRequest, UndoResult, ViewCameraDto, ViewCopySelectionDto,
+    ViewPartOffsetDto, ViewportSnapContext,
 };
 pub use dto::{DimensionPreviewRequest, DimensionTargetRequest};
 pub use edge_selection::{
@@ -139,7 +139,8 @@ pub use limo_cad_cam::{
     WorkCoordinateSystemDto, WorkOffset,
 };
 pub use manager::{
-    construction_plane_basis, DimensionEditPreview, RetainedSketchSessions, SketchManager,
+    construction_plane_basis, DimensionEditPreview, HistoryLinks, HistorySetting,
+    RetainedSketchSessions, SketchManager,
 };
 pub use params::{ParamId, ParamKind, ParamTable, Parameter};
 pub use plane::{FaceId, OriginPlane, PlaneBasis, PlaneError, PlaneRef};

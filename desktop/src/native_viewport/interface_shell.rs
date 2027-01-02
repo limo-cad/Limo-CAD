@@ -1197,7 +1197,7 @@ impl NativeInterfaceHandle {
         let Some(scope) = shared.registry.frame().modal_stack.last() else {
             return Ok(false);
         };
-        let keys: Vec<_> = shared
+        let mut items: Vec<_> = shared
             .registry
             .frame()
             .controls
@@ -1209,22 +1209,32 @@ impl NativeInterfaceHandle {
                     .resolve_key(c.key, ControlInput::Click, &context)
                     .is_ok()
             })
-            .map(|c| c.key)
             .collect();
-        if keys.is_empty() {
+        // The registry is in screen row order. In the compact File menu,
+        // Down should finish the first column before moving to the next.
+        if scope == "file-menu" {
+            items.sort_by(|a, b| {
+                a.bounds
+                    .x
+                    .total_cmp(&b.bounds.x)
+                    .then(a.bounds.y.total_cmp(&b.bounds.y))
+            });
+        }
+        if items.is_empty() {
             return Ok(false);
         }
         let current = shared
             .focused
-            .and_then(|key| keys.iter().position(|candidate| *candidate == key));
+            .and_then(|key| items.iter().position(|item| item.key == key));
         let next = match (key.key.as_str(), current) {
             ("Home", _) | ("ArrowDown", None) => 0,
-            ("End", _) | ("ArrowUp", None) => keys.len() - 1,
-            ("ArrowDown", Some(index)) => (index + 1) % keys.len(),
-            ("ArrowUp", Some(index)) => (index + keys.len() - 1) % keys.len(),
+            ("End", _) | ("ArrowUp", None) => items.len() - 1,
+            ("ArrowDown", Some(index)) => (index + 1) % items.len(),
+            ("ArrowUp", Some(index)) => (index + items.len() - 1) % items.len(),
             _ => unreachable!(),
         };
-        set_focus(&mut shared, Some(keys[next]))?;
+        let target = items[next].key;
+        set_focus(&mut shared, Some(target))?;
         shared.revision = shared.revision.wrapping_add(1);
         drop(shared);
         (self.wake)();
@@ -1630,6 +1640,74 @@ pub(crate) fn tab_style(world: &mut World, entity: Entity) {
         style.0.accent_soft = style.0.panel;
     }
     world.entity_mut(entity).remove::<InterfaceFlat>();
+    if let Some(caption) = shortened_tab(world, entity) {
+        world.entity_mut(entity).insert(InterfaceCaption(caption));
+    }
+}
+
+// Preserve both ends so two revisions with a common prefix remain distinct.
+// The full title stays in InterfaceControl, including after a rename.
+fn shortened_tab(world: &World, entity: Entity) -> Option<String> {
+    if world.get::<InterfaceCaption>(entity).is_some() {
+        return None;
+    }
+    let label = world.get::<InterfaceLabel>(entity)?.0;
+    let title = &world.get::<InterfaceControl>(entity)?.label;
+    let Val::Px(width) = world.get::<Node>(entity)?.width else {
+        return None;
+    };
+    let Val::Px(inset) = world.get::<Node>(label)?.margin.left else {
+        return None;
+    };
+    shortened_document_title(world, label, title, width - inset)
+}
+
+pub(crate) fn shortened_document_title(
+    world: &World,
+    label: Entity,
+    title: &str,
+    width: f32,
+) -> Option<String> {
+    let layout = world.get::<bevy::text::TextLayoutInfo>(label)?;
+    let available = (width - 1.) * layout.scale_factor;
+    if layout.size.x <= available || world.get::<Text>(label)?.0 != title {
+        return None;
+    }
+    let block = world.get::<bevy::text::ComputedTextBlock>(label)?;
+    let mut clusters = Vec::new();
+    for line in block.buffer().lines() {
+        for run in line.runs() {
+            for cluster in run.clusters() {
+                clusters.push((cluster.text_range(), cluster.advance()));
+            }
+        }
+    }
+    // Runs can be in visual order. Slice the source in logical order.
+    clusters.sort_unstable_by_key(|(range, _)| range.start);
+    if clusters.last()?.0.end != title.len() {
+        return None;
+    }
+    let first = clusters.first()?.0.start;
+    let mut remaining = available - 14. * layout.scale_factor;
+    let mut end = title.len();
+    for (range, advance) in clusters.iter().rev() {
+        if remaining - advance < available * 0.40 {
+            break;
+        }
+        remaining -= advance;
+        end = range.start;
+    }
+    let mut start = first;
+    for (range, advance) in clusters {
+        if advance > remaining || range.end >= end {
+            break;
+        }
+        remaining -= advance;
+        start = range.end;
+    }
+    let prefix = title.get(first..start)?.trim_end_matches([' ', '—', '–']);
+    let suffix = title.get(end..)?.trim_start_matches([' ', '—', '–']);
+    Some(format!("{prefix}…{suffix}"))
 }
 
 /// Shared state styling for tabs and history chips without altering their

@@ -218,12 +218,12 @@ pub(in super::super) fn paint(
     }
     info(
         "CAD manufacturing identity",
-        s.document
-            .as_ref()
-            .and_then(|d| d.source_document_id.clone())
-            .unwrap_or_else(|| {
-                "Unassigned; apply process defaults or author Print Settings first".into()
+        match &s.document {
+            None => "Inspect a saved template to check the CAD identity.".into(),
+            Some(d) => d.source_document_id.clone().unwrap_or_else(|| {
+                "Unassigned. Apply process defaults or save Print Settings first.".into()
             }),
+        },
     );
     rows.extend([
         (

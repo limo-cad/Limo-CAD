@@ -28,9 +28,18 @@ pub const PROJECT_FORMAT: &str = "limo-cad-project";
 pub const LEGACY_PROJECT_FORMAT: &str = "tfcad-project";
 pub const PREVIOUS_PROJECT_FORMAT: &str = "nbcad-project";
 
-/// Schema 17 retains associative sketch projections; schema 16 added drafting.
-/// Older readers reject the schema instead of editing sheets without those links.
-pub const PROJECT_SCHEMA_VERSION: u32 = 17;
+/// Ordinary saves retain schema 17 (associative projections and drafting).
+pub const DEFAULT_PROJECT_SCHEMA_VERSION: u32 = 17;
+/// Latest supported model. Older strict view readers cannot read copy selections.
+pub const PROJECT_SCHEMA_VERSION: u32 = 18;
+
+pub(crate) fn schema_for_views(views: &[NamedViewConfigurationDto]) -> u32 {
+    if views.iter().any(|view| !view.copy_selections.is_empty()) {
+        PROJECT_SCHEMA_VERSION
+    } else {
+        DEFAULT_PROJECT_SCHEMA_VERSION
+    }
+}
 
 mod profile_selection;
 
@@ -166,7 +175,7 @@ pub(crate) fn decode_project(json: &str) -> Result<ProjectModelV9, String> {
             migrate_v2_to_v3(&mut header);
         }
         2 => migrate_v2_to_v3(&mut header),
-        3..=16 => {}
+        3..=17 => {}
         version if version == u64::from(PROJECT_SCHEMA_VERSION) => {}
         _ => {
             return Err(format!(
@@ -289,6 +298,17 @@ pub(crate) fn decode_project(json: &str) -> Result<ProjectModelV9, String> {
     header["schema_version"] = serde_json::Value::from(PROJECT_SCHEMA_VERSION);
     let mut model: ProjectModelV9 = serde_json::from_value(header)
         .map_err(|error| format!("invalid project model: {error}"))?;
+
+    // The first draft wrote filtered views under 17. Retain those selections
+    // on import and write the explicit version at the next save.
+    if schema_version < 17
+        && model
+            .views
+            .iter()
+            .any(|view| !view.copy_selections.is_empty())
+    {
+        return Err("Older project schema cannot contain saved copy selections".into());
+    }
 
     model.cam.soften_for_load();
     validate_project(&model)?;
@@ -769,21 +789,28 @@ mod identity_migration_tests {
     #[test]
     fn old_model_names_migrate_without_changing_document_data() {
         let current = crate::SketchManager::new().export_project_model().unwrap();
-        let expected: serde_json::Value = serde_json::from_str(&current).unwrap();
+        let mut saved: serde_json::Value = serde_json::from_str(&current).unwrap();
+        assert_eq!(saved["schema_version"], DEFAULT_PROJECT_SCHEMA_VERSION);
+
+        // Ordinary saves use the compatible schema. Decoding upgrades it in memory.
+        let mut expected = saved.clone();
+        expected["schema_version"] = PROJECT_SCHEMA_VERSION.into();
         for format in [
             PREVIOUS_PROJECT_FORMAT,
             LEGACY_PROJECT_FORMAT,
             PROJECT_FORMAT,
         ] {
-            let mut saved = expected.clone();
             saved["format"] = format.into();
             let migrated = decode_project(&saved.to_string()).unwrap();
             validate_project(&migrated).unwrap();
-            assert_eq!(serde_json::to_value(migrated).unwrap(), expected);
+            assert_eq!(
+                serde_json::to_value(migrated).unwrap(),
+                expected,
+                "{format}"
+            );
         }
-        let mut unsupported = expected;
-        unsupported["format"] = "unknown-project".into();
-        assert!(decode_project(&unsupported.to_string()).is_err());
+        saved["format"] = "unknown-project".into();
+        assert!(decode_project(&saved.to_string()).is_err());
     }
 
     #[test]

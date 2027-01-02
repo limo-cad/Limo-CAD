@@ -363,6 +363,10 @@ fn capture_with_body_ids(
             .as_ref()
             .map(|v| v.part_offsets.clone())
             .unwrap_or_default(),
+        copy_selections: current
+            .as_ref()
+            .map(|v| v.copy_selections.clone())
+            .unwrap_or_default(),
         occurrence_offsets: current
             .as_ref()
             .map(|v| v.occurrence_offsets.clone())
@@ -388,6 +392,7 @@ pub(super) fn inspect(
     Ok(json!({
         "camera":camera,
         "visible_body_ids":view.visible_body_ids,
+        "copy_selections":view.copy_selections,
         "part_offsets":view.part_offsets,
         "occurrence_offsets":view.occurrence_offsets,
         "active_named_view":saved.active,
@@ -1023,6 +1028,7 @@ fn reduce_inner(
             let draft = state.draft.as_mut().unwrap();
             draft.camera = current.camera;
             draft.visible_body_ids = current.visible_body_ids;
+            draft.copy_selections = current.copy_selections;
             state.report = None;
             return Ok(json!({"captured":true}));
         }
@@ -1319,6 +1325,7 @@ fn edit(
                 .and_then(|s| s.parse::<u64>().ok())
                 .ok_or("Choose a body to edit its visibility in this view")?;
             let view = state.draft.as_mut().ok_or("Create a named view")?;
+            view.copy_selections.retain(|order| order.body_id != id);
             view.visible_body_ids.retain(|v| *v != id);
             if included {
                 view.visible_body_ids.push(id);

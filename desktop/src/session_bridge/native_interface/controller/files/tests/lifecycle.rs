@@ -63,6 +63,79 @@ fn replace_with_same_model(fixture: &Fixture) -> DocumentContext {
 }
 
 #[test]
+fn saved_copy_and_duplicate_current_keep_independent_solid_edits() {
+    let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+    let fixture = Fixture::new();
+    let (mut app, services, handle) = setup(&fixture);
+    let original = fixture.owner();
+    super::geometry_retention::extrude(&fixture, &mut app, 12.);
+    let change_height = |app: &mut App, distance: f64| {
+        let project: Value = serde_json::from_str(&model(&fixture)).unwrap();
+        fixture
+            .bridge
+            .apply_native_mutation(
+                &fixture.engine,
+                &fixture.owner(),
+                "solid_edit_extrude",
+                &json!({"feature_id":project["extrudes"][0]["feature_id"],"extrude":{
+                "sketch_name":"Sketch1","profile_indices":[0],"operation":"new_body",
+                "extent":{"type":"distance","distance":distance},"taper_angle_deg":0.,
+                "flip":false,"target_body_ids":[]}}),
+                || Ok(()),
+            )
+            .unwrap();
+        refresh_native_model(&fixture.engine, app.world_mut(), true).unwrap();
+    };
+    let check_height = |expected: f32| {
+        let scene = fixture.engine.solid_scene_snapshot();
+        assert!(scene.errors.is_empty() && scene.bodies.len() == 1);
+        let top = scene.bodies[0]
+            .mesh
+            .positions
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .map(|p| p[2])
+            .fold(f32::NEG_INFINITY, f32::max);
+        assert!(
+            (top - expected).abs() < 1e-4,
+            "{top} mm, expected {expected} mm"
+        );
+    };
+    let command = |app: &mut App, action| {
+        super::geometry_retention::command(&fixture, app, &services, &handle, action);
+        fixture.owner()
+    };
+    let source = path("working-copy.limo");
+    change_height(&mut app, 6.3);
+    save_to(&mut app, &services, &handle, &original, &source);
+    let bytes = fs::read(&source).unwrap();
+    change_height(&mut app, 5.8);
+    let saved = command(&mut app, FileCommand::OpenSavedCopy);
+    check_height(6.3);
+    command(&mut app, FileCommand::Activate(original.clone()));
+    check_height(5.8);
+    let duplicate = command(&mut app, FileCommand::DuplicateCurrent);
+    check_height(5.8);
+    change_height(&mut app, 4.2);
+    for (tab, height) in [(&original, 5.8), (&saved, 6.3), (&duplicate, 4.2)] {
+        assert_eq!(command(&mut app, FileCommand::Activate(tab.clone())), *tab);
+        check_height(height);
+    }
+    let open = tabs(app.world(), &services, &duplicate).unwrap();
+    assert_eq!(open.len(), 3);
+    for tab in open {
+        if tab.owner == original {
+            assert_eq!(tab.path.as_ref(), Some(&source));
+            assert!(tab.dirty);
+        } else {
+            assert!(tab.path.is_none());
+        }
+    }
+    assert_eq!(fs::read(source).unwrap(), bytes);
+}
+
+#[test]
 fn file_open_receipt_is_compact_and_preserves_native_geometry_and_owner_guards() {
     let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
     let fixture = Fixture::new();

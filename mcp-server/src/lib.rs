@@ -2458,6 +2458,10 @@ fn named_view_schema() -> Value {
             "visible_body_ids": {"type":"array","items":{"type":"integer","minimum":1}},
             "print_layout": {"type":"boolean","default":false},
             "print_bed": print_bed_schema(),
+            "copy_selections": {"type":"array","description":"Restrict a visible body to these specific assembly occurrences. Omit a body here to request all of its visible copies.","items":object_schema(json!({
+                "body_id":{"type":"integer","minimum":1},
+                "occurrence_ids":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"integer","minimum":1}}
+            }), &["body_id", "occurrence_ids"])},
             "occurrence_offsets": {"type":"array","items":occurrence_offset_schema()},
             "part_offsets": {"type":"array","items":object_schema(json!({
                 "body_id":{"type":"integer","minimum":1},"translation":vector
@@ -4061,7 +4065,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "named_views",
             "Read named view configurations",
-            "Return saved review views and the view recalled in this session, if any. Each view stores a name, camera, visible body ids, and optional display offsets. Geometry is unchanged.",
+            "Return saved review views and the view recalled in this session, if any. Each view stores a name, camera, visible body ids, optional copy selections and display offsets. Geometry is unchanged.",
             "named_views",
             Payload::Empty,
             empty_schema(),
@@ -4085,7 +4089,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "upsert_named_view",
             "Save or update one named view",
-            "Save one presentation or print view without replacing other views. In the live Bevy app, use the Named Views controls or cad_interface inspect view_state to capture the current camera, visible body IDs and display offsets. Supply explicit camera coordinates and visible body IDs in headless mode. Occurrence offsets retain intentional repeats and do not edit mechanical geometry; metadata edits clear the active view.",
+            "Save one presentation or print view without replacing other views. In the live Bevy app, use the Named Views controls or cad_interface inspect view_state to capture the current camera, visible body IDs and display offsets. Supply explicit camera coordinates and visible body IDs in headless mode. For a partial order, copy_selections restricts a visible body to listed occurrence_ids. Occurrence offsets change placement only. Metadata edits clear the active view.",
             "upsert_named_view",
             Payload::Object,
             named_view_schema(),
@@ -4789,7 +4793,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "assembly_remove_occurrence",
             "Remove component instance",
-            "Remove one unreferenced leaf occurrence while retaining its reusable definition and source geometry. Release grounding first; children, joints, contact sets, saved-view offsets, drawing references and print bindings must be changed explicitly. The last instance of a definition must be retained or hidden.",
+            "Remove one unreferenced leaf occurrence while retaining its reusable definition and source geometry. Release grounding first; children, joints, contact sets, saved-view offsets or copy choices, drawing references and print bindings must be changed explicitly. The last instance of a definition must be retained or hidden.",
             "assembly_remove_occurrence",
             Payload::Object,
             object_schema(
@@ -4959,7 +4963,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "solid_export_stl",
             "Export STL",
-            "Tessellate active bodies and return binary STL (millimetres) as base64. Appearance is not included.",
+            "Export active bodies as base64 STL in millimetres. Binary when every vertex is exact in f32, otherwise ASCII to retain precision. Appearance is omitted.",
             "solid_export_stl",
             Payload::Object,
             object_schema(
@@ -6683,7 +6687,7 @@ mod tests {
             let mut legacy: Value = serde_json::from_str(model.as_str().unwrap()).unwrap();
             assert_eq!(
                 legacy["schema_version"],
-                limo_cad_sketch::PROJECT_SCHEMA_VERSION
+                limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
             );
             legacy.as_object_mut().unwrap().remove("print_intent");
             fn remove_guards(value: &mut Value) {
@@ -6716,7 +6720,7 @@ mod tests {
                 let resaved: Value = serde_json::from_str(resaved.as_str().unwrap()).unwrap();
                 assert_eq!(
                     resaved["schema_version"],
-                    limo_cad_sketch::PROJECT_SCHEMA_VERSION
+                    limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
                 );
                 assert_eq!(
                     serde_json::from_value::<limo_cad_sketch::DrawingDocumentDto>(
@@ -14361,7 +14365,7 @@ mod tests {
         assert_eq!(model["cam"]["units"], "inches");
         assert_eq!(
             model["schema_version"],
-            limo_cad_sketch::PROJECT_SCHEMA_VERSION
+            limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
         );
         assert_eq!(model["views"], json!([]));
     }
@@ -18681,6 +18685,86 @@ mod tests {
                 json!({"scope":"definition","named_view":"Print"})
             )
             .is_err());
+    }
+
+    #[test]
+    fn saved_copy_selection_survives_reload_and_a_third_placement() {
+        let (mut server, initial) = mcp_box();
+        let body = &initial["scene"]["bodies"][0]["id"];
+        let assembly = server.call_tool("assembly_document", json!({})).unwrap();
+        let component = &assembly["component_structure"]["occurrences"][0]["component_id"];
+        let place = |server: &mut CadServer, name: &str, x: f64| {
+            server
+                .call_tool(
+                    "assembly_create_occurrence",
+                    json!({
+                        "component_id":component,"name":name,
+                        "local_pose":{"translation":[x,0.,0.],"rotation":[0.,0.,0.,1.]}
+                    }),
+                )
+                .unwrap()["id"]
+                .clone()
+        };
+        let second = place(&mut server, "Second", 40.);
+        let before = server.manager.export_project_model().unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(&before).unwrap()["schema_version"],
+            17
+        );
+        server
+            .call_tool(
+                "set_named_views",
+                json!({"expected_model_json":before,"views":[{
+                    "name":"Second only","visible_body_ids":[body],
+                    "camera":{"position":[100.,-100.,100.],"target":[0.,0.,0.],"up":[0.,0.,1.]},
+                    "copy_selections":[{"body_id":body,"occurrence_ids":[second]}]
+                }]}),
+            )
+            .unwrap();
+        let mut saved: Value =
+            serde_json::from_str(&server.manager.export_project_model().unwrap()).unwrap();
+        assert_eq!(saved["schema_version"], 18);
+        for schema in [17, 18] {
+            saved["schema_version"] = json!(schema);
+            let mut reopened = CadServer::new().unwrap();
+            reopened
+                .call_tool(
+                    "cad_load_project_model",
+                    json!({"model_json":saved.to_string()}),
+                )
+                .unwrap();
+            let resaved: Value =
+                serde_json::from_str(&reopened.manager.export_project_model().unwrap()).unwrap();
+            assert_eq!(resaved["schema_version"], 18);
+            assert_eq!(resaved["views"], saved["views"]);
+            server = reopened;
+        }
+        place(&mut server, "Third", 80.);
+        for (view, copies) in [("Second only", 1), ("", 3)] {
+            let export = |server: &mut CadServer, tool| {
+                let file = server.call_tool(tool, json!({"named_view":view})).unwrap();
+                BASE64
+                    .decode(file["bytes_base64"].as_str().unwrap())
+                    .unwrap()
+            };
+            let meshes = limo_cad_export::test_reader::read_package(&export(
+                &mut server,
+                "solid_export_3mf",
+            ))
+            .unwrap();
+            assert_eq!(meshes.len(), copies);
+            if copies == 1 {
+                assert!(meshes[0]
+                    .vertices
+                    .iter()
+                    .all(|p| (30.0..=50.0).contains(&p[0])));
+            }
+            // This axis-aligned box has twelve triangles with exact f32 coordinates.
+            let stl = export(&mut server, "solid_export_stl");
+            let triangles = u32::from_le_bytes(stl[80..84].try_into().unwrap()) as usize;
+            assert_eq!(triangles, 12 * copies);
+            assert_eq!(stl.len(), 84 + triangles * 50);
+        }
     }
 
     #[test]

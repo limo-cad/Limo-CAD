@@ -7,6 +7,7 @@ use limo_cad_interface::{ControlInput, KeyChord};
 use workspace::DocumentReceipt;
 mod drag;
 mod panel;
+pub(super) mod saved;
 #[cfg(test)]
 mod tests;
 pub(super) use drag::{cancel_drag, pointer, tick};

@@ -274,6 +274,17 @@ Offsets change only the display. Body ids may be literals or result references;
 duplicate resolved visible body ids are deduplicated before storage.
 The Browser recalls a view by name.
 
+When saving a view with `set_named_views`, use `copy_selections` to keep a
+particular occurrence, for example `[{"body_id":7,"occurrence_ids":[2]}]`.
+Use IDs from the current assembly. A later third placement of that body stays
+out of this view. Omit the entry to include all visible copies. A restricted
+view requires [model schema 18](INSTALL.md), even while another view is active.
+
+For STL and 3MF, assembly scope with `named_view` set to the saved name uses
+that selection. An empty name uses assembled placement and live visibility.
+Definition scope exports the part once. For desktop STEP, review the selected
+occurrence or all visible assembled copies separately before writing the file.
+
 Replacing `views` clears the active-view marker and display offsets; recall a
 view to apply the replacement. A recalled view's camera and offsets stay with
 its open project tab, including when an idle tab is released from memory.
