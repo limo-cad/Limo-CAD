@@ -557,29 +557,12 @@ fn button(
 ) -> Result<Entity, String> {
     let display = guides::label(lesson::language(world), label);
     let mut control = InterfaceControl::button("document/scripts", display);
-    if let Choice::Group(group) = choice {
-        control.selected = Some(
-            world
-                .resource::<Files>()
-                .script
-                .preview
-                .directory
-                .group
-                .unwrap_or("All")
-                == group,
-        );
-    }
-    if let Choice::Project(p) = choice {
-        control.selected = Some(
-            world
-                .resource::<Files>()
-                .script
-                .preview
-                .directory
-                .projection
-                == p,
-        );
-    }
+    let directory = &world.resource::<Files>().script.preview.directory;
+    control.selected = match choice {
+        Choice::Group(group) => Some(directory.group.unwrap_or("All") == group),
+        Choice::Project(projection) => Some(directory.projection == projection),
+        _ => control.selected,
+    };
     let primary = matches!(choice, Choice::Step(..))
         && matches!(
             label,
@@ -1575,42 +1558,32 @@ pub(super) fn paint(
             if compact || w < 340. { 13. } else { 14. },
             61,
         );
-        let left = if step == 0 {
-            Choice::Results
-        } else {
-            Choice::Step(id, if step == 5 { 4 } else { (step - 1).min(2) })
+        let previous = match step {
+            0 | 3 => ("Back to results", Choice::Results),
+            4 => ("Previous", Choice::Step(id, 2)),
+            _ => ("Previous", Choice::Step(id, step - 1)),
         };
-        let left_label = if step == 0 {
-            "Back to results"
-        } else {
-            "Previous"
-        };
-        let next = [1, 2, 4, back, 5, 0][step];
-        let next_label = [
-            "Show me",
-            if example {
-                "See example"
-            } else {
-                "Check result"
-            },
-            "Try a change",
-            "Resume",
-            "Compare",
-            "Replay",
+        let (next_label, next) = [
+            ("Show me", 1),
+            (
+                if example {
+                    "See example"
+                } else {
+                    "Check result"
+                },
+                2,
+            ),
+            ("Try a change", 4),
+            ("Resume", back),
+            ("Compare", 5),
+            ("Replay", 0),
         ][step];
         let third = if step == 3 { "Start again" } else { "Stuck?" };
         let gap = 6.;
         let col = (w - 2. * gap) / 3.;
         let mut focus = None;
         for (i, (label, choice)) in [
-            (
-                if step == 3 {
-                    "Back to results"
-                } else {
-                    left_label
-                },
-                if step == 3 { Choice::Results } else { left },
-            ),
+            previous,
             (third, Choice::Step(id, if step == 3 { 0 } else { 3 })),
             (next_label, Choice::Step(id, next)),
         ]
