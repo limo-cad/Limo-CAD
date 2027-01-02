@@ -1,0 +1,54 @@
+name: Repository contracts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-contracts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-tooling:
+    name: Repository Rust contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+      - name: Verify the pinned zlib source and non-blocking writes
+        env:
+          CC: clang
+        run: python3 native/occt-overlay/zlib/verify.py
+      - name: Check private workspace boundary (offline)
+        run: |
+          rustc --edition=2021 -D warnings scripts/ci/check-workspace-policy.rs -o "$RUNNER_TEMP/check-workspace-policy"
+          "$RUNNER_TEMP/check-workspace-policy"
+          rustc --edition=2021 -D warnings --test scripts/ci/check-workspace-policy.rs -o "$RUNNER_TEMP/check-workspace-policy-tests"
+          "$RUNNER_TEMP/check-workspace-policy-tests"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: repository-tools
+      - name: Check MCP transport and process boundaries without the CAD kernel
+        run: |
+          rustc --edition=2021 --test scripts/ci/test-mcp-boundaries.rs -o "$RUNNER_TEMP/mcp-boundaries"
+          "$RUNNER_TEMP/mcp-boundaries"
+      - name: Check formatting in every Rust workspace
+        run: |
+          cargo fmt --all -- --check
+          cargo fmt --manifest-path desktop/Cargo.toml --all -- --check
+          cargo fmt --manifest-path mcp-server/Cargo.toml --all -- --check
+      - name: Lint all host-neutral targets
+        run: cargo clippy --locked --workspace --all-targets --no-deps -- -D warnings
+      - run: cargo test --locked -p xtask 'repository_ci::'
+      - run: cargo test --locked -p xtask 'workflow_contracts::'
+      - run: cargo test --locked -p limo-cad-interface
+      - run: cargo xtask audit-icons
+      - run: cargo xtask version --check
