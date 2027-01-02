@@ -1766,6 +1766,15 @@ pub(super) struct FitAdvice {
     cards: [Response; 3],
 }
 
+impl FitAdvice {
+    fn from_keys(labels: [&'static str; 3], keys: [&str; 3], vars: &[(&str, String)]) -> Self {
+        Self {
+            labels,
+            cards: keys.map(|key| card(key, None, vars)),
+        }
+    }
+}
+
 fn band_advice(reading: print_intent::Band) -> FitAdvice {
     use print_intent::Band;
     let n = measure::gate_number;
@@ -1898,10 +1907,11 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             } else {
                 "fit_test"
             };
-            FitAdvice {
-                labels: ["Which pair?", "What fails?", "Try next"],
-                cards: ["fit_pairs", ask, next].map(|k| card(k, None, &vars)),
-            }
+            FitAdvice::from_keys(
+                ["Which pair?", "What fails?", "Try next"],
+                ["fit_pairs", ask, next],
+                &vars,
+            )
         }
         measure::FitQuestion::Pin(p) => {
             let n = measure::gate_number;
@@ -1912,14 +1922,15 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             ];
             let here = if p.at_wall { "pin_touch" } else { "pin_center" };
             let test = if p.blind { "pin_stop" } else { "pin_change" };
-            FitAdvice {
-                labels: [
+            FitAdvice::from_keys(
+                [
                     "This gap",
                     "Why half?",
                     if p.blind { "How deep?" } else { "What if?" },
                 ],
-                cards: [here, "pin_split", test].map(|k| card(k, None, &vars)),
-            }
+                [here, "pin_split", test],
+                &vars,
+            )
         }
         measure::FitQuestion::Post(m) => {
             let n = measure::gate_number;
@@ -1947,10 +1958,11 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             } else {
                 "post_range"
             };
-            FitAdvice {
-                labels: ["Will it line up?", "Why half?", "Try a change"],
-                cards: [outcome, why, range].map(|k| card(k, None, &vars)),
-            }
+            FitAdvice::from_keys(
+                ["Will it line up?", "Why half?", "Try a change"],
+                [outcome, why, range],
+                &vars,
+            )
         }
         measure::FitQuestion::Target(c) => target_advice(c),
         measure::FitQuestion::Turn(t) => FitAdvice {
@@ -1978,10 +1990,11 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
                     ("{x}", n(x)),
                     ("{y}", n(y)),
                 ];
-                return FitAdvice {
-                    labels: ["This pair", "Why slant?", "Real parts?"],
-                    cards: [key, "oval_slant_why", "oval_real"].map(|k| card(k, None, vars)),
-                };
+                return FitAdvice::from_keys(
+                    ["This pair", "Why slant?", "Real parts?"],
+                    [key, "oval_slant_why", "oval_real"],
+                    vars,
+                );
             }
             let key = if !r.checked {
                 "oval_guess"
@@ -1993,10 +2006,11 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
                 "oval_pass"
             };
             let vars = &[("{pair}", r.name.to_string()), ("{x}", n(x)), ("{y}", n(y))];
-            FitAdvice {
-                labels: ["This pair", "Turn it?", "Real parts?"],
-                cards: [key, "oval_turn", "oval_real"].map(|k| card(k, None, vars)),
-            }
+            FitAdvice::from_keys(
+                ["This pair", "Turn it?", "Real parts?"],
+                [key, "oval_turn", "oval_real"],
+                vars,
+            )
         }
         measure::FitQuestion::Swaps(table) => FitAdvice {
             labels: [
@@ -2024,8 +2038,8 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             } else {
                 [trial.result(), "bore_rise", "bore_edit"]
             };
-            FitAdvice {
-                labels: [
+            FitAdvice::from_keys(
+                [
                     "This move",
                     "Wide card",
                     if trial.wall <= 1e-6 {
@@ -2034,8 +2048,9 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
                         "Which edit?"
                     },
                 ],
-                cards: cards.map(|key| card(key, None, vars)),
-            }
+                cards,
+                vars,
+            )
         }
         measure::FitQuestion::Foot(c) => {
             let gap = measure::gate_number;
@@ -2051,10 +2066,11 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             } else {
                 "foot_compare"
             };
-            FitAdvice {
-                labels: ["Touch point", "Whole turn?", "What if?"],
-                cards: [c.position(), c.full(), how].map(|key| card(key, None, vars)),
-            }
+            FitAdvice::from_keys(
+                ["Touch point", "Whole turn?", "What if?"],
+                [c.position(), c.full(), how],
+                vars,
+            )
         }
         measure::FitQuestion::Inside(turn) if turn.held.is_some() => {
             let gap = turn.room[0].min(turn.room[1]);
@@ -2076,10 +2092,11 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
                 ("{w}", measure::gate_number(turn.span[0])),
                 ("{h}", measure::gate_number(turn.span[1])),
             ];
-            FitAdvice {
-                labels: ["Held still", "Why?", "Turn inside?"],
-                cards: [key, why, "tilt_turn"].map(|key| card(key, None, vars)),
-            }
+            FitAdvice::from_keys(
+                ["Held still", "Why?", "Turn inside?"],
+                [key, why, "tilt_turn"],
+                vars,
+            )
         }
         measure::FitQuestion::Inside(turn) => {
             let [w, h] = turn.room;
@@ -2109,10 +2126,11 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             } else {
                 "gate_inside_stop"
             };
-            FitAdvice {
-                labels: ["This angle", "Between?", "Whole turn?"],
-                cards: [position, why, all].map(|key| card(key, None, vars)),
-            }
+            FitAdvice::from_keys(
+                ["This angle", "Between?", "Whole turn?"],
+                [position, why, all],
+                vars,
+            )
         }
         measure::FitQuestion::Best(order) => {
             let p = order.pass;
@@ -2156,10 +2174,11 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             } else {
                 "routes_one"
             };
-            FitAdvice {
-                labels: ["Which way?", "Why?", "What else?"],
-                cards: [best, why, "routes_next"].map(|key| card(key, None, vars)),
-            }
+            FitAdvice::from_keys(
+                ["Which way?", "Why?", "What else?"],
+                [best, why, "routes_next"],
+                vars,
+            )
         }
         measure::FitQuestion::Gate(pass) => FitAdvice {
             labels: ["This pass", "Roll first?", "What else?"],
@@ -2202,10 +2221,11 @@ fn target_advice(c: measure::TravelCheck) -> FitAdvice {
         } else {
             "jobs_none"
         };
-        return FitAdvice {
-            labels: ["Both trips", "One turn?", "Why?"],
-            cards: [now, next, "jobs_reason"].map(|key| card(key, None, &vars)),
-        };
+        return FitAdvice::from_keys(
+            ["Both trips", "One turn?", "Why?"],
+            [now, next, "jobs_reason"],
+            &vars,
+        );
     }
     if let Some((near, gap)) = c.trial {
         let vars = [
@@ -2228,10 +2248,11 @@ fn target_advice(c: measure::TravelCheck) -> FitAdvice {
         } else {
             "radius_gap"
         };
-        return FitAdvice {
-            labels: ["Trial trip", "Room?", "What next?"],
-            cards: [trip, room, "radius_next"].map(|key| card(key, None, &vars)),
-        };
+        return FitAdvice::from_keys(
+            ["Trial trip", "Room?", "What next?"],
+            [trip, room, "radius_next"],
+            &vars,
+        );
     }
     let vars = [
         ("{pivot}", c.pivot.to_string()),
@@ -2261,10 +2282,11 @@ fn target_advice(c: measure::TravelCheck) -> FitAdvice {
     } else {
         ("target_move", "target_no_stop")
     };
-    FitAdvice {
-        labels: ["In range?", "Hole position", "Keep the hole?"],
-        cards: [outcome, radius, angle].map(|k| card(k, None, &vars)),
-    }
+    FitAdvice::from_keys(
+        ["In range?", "Hole position", "Keep the hole?"],
+        [outcome, radius, angle],
+        &vars,
+    )
 }
 
 fn turn_advice(t: measure::Travel) -> [Response; 3] {
@@ -2498,13 +2520,15 @@ fn guided_wall(width: f64, channel: Channel) -> FitAdvice {
         }
     };
     vars.push(("{depth}", n(depth)));
-    FitAdvice {
-        labels: ["Both ends?", what, "My turn"],
-        cards: [wall, change, "check_try"].map(|key| card(key, None, &vars)),
-    }
+    FitAdvice::from_keys(
+        ["Both ends?", what, "My turn"],
+        [wall, change, "check_try"],
+        &vars,
+    )
 }
 
 fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
+    let (owner, revision) = (&receipt.owner, receipt.revision);
     let (_, _, view, _) = native_viewport::interface_view(world);
     let scene = native_viewport::interface_geometry(world).scene;
     let last = annie_live::last_report(world, receipt);
@@ -2532,7 +2556,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         .map(|(t, s)| history_answer(t, s))
         .unwrap_or_else(|| simple("no_history"));
     let mut trial = None;
-    let question = measure::fit_question(world, &receipt.owner, receipt.revision);
+    let question = measure::fit_question(world, owner, revision);
     let range = match &question {
         Some(measure::FitQuestion::Range(r)) => Some(*r),
         _ => None,
@@ -2541,6 +2565,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         Some(measure::FitQuestion::Target(t)) => Some(t.clone()),
         _ => None,
     };
+    let sweep = assembly::sweep(world, owner, revision);
     let mut result = Answers {
         block: None,
         checked_holes: None,
@@ -2578,29 +2603,21 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,
-        sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
+        sweep: sweep.as_ref().map(slider::sweep),
         order: None,
-        paper: workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision),
-        cam: workbench::cam::cam_question(world, &receipt.owner, receipt.revision),
-        mate: workbench::drawing_authoring::mate_question(world, &receipt.owner, receipt.revision),
-        ordinate: workbench::drawing_authoring::ordinate_question(
-            world,
-            &receipt.owner,
-            receipt.revision,
-        ),
-        edit: feature::edit_question(world, &receipt.owner, receipt.revision),
-        sketch_size: crate::native_editor::size_question(world, &receipt.owner, receipt.revision),
-        projection: crate::native_editor::projection_question(
-            world,
-            &receipt.owner,
-            receipt.revision,
-        ),
-        joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
+        paper: workbench::drawing_editor::on_paper(world, owner, revision),
+        cam: workbench::cam::cam_question(world, owner, revision),
+        mate: workbench::drawing_authoring::mate_question(world, owner, revision),
+        ordinate: workbench::drawing_authoring::ordinate_question(world, owner, revision),
+        edit: feature::edit_question(world, owner, revision),
+        sketch_size: crate::native_editor::size_question(world, owner, revision),
+        projection: crate::native_editor::projection_question(world, owner, revision),
+        joint: assembly::joint::question(world, owner, revision),
         placement: assembly::placement_reading(world),
-        returned: body_appearance::received::question(world, &receipt.owner, receipt.revision),
-        saved: history::saved::reading(world, &receipt.owner, receipt.revision).cloned(),
+        returned: body_appearance::received::question(world, owner, revision),
+        saved: history::saved::reading(world, owner, revision).cloned(),
         fit: question.map(fit_advice),
-        plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
+        plan: sweep.and_then(|s| {
             if let annie_creative::Brief::Hinge(_) = annie_creative::motion_brief(&s)? {
                 let flag = s.report.first_flag?;
                 return Some((
@@ -2686,11 +2703,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         circle: None,
         rim: None,
     };
-    if let Some(band) = print_intent::band_question(world, &receipt.owner, receipt.revision) {
+    if let Some(band) = print_intent::band_question(world, owner, revision) {
         result.fit = Some(band_advice(band));
         return result;
     }
-    if let Some(reading) = print_intent::zone_question(world, &receipt.owner, receipt.revision) {
+    if let Some(reading) = print_intent::zone_question(world, owner, revision) {
         result.fit = Some(zone_advice(world, reading));
         return result;
     }
@@ -2829,10 +2846,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         } else {
             "place_parent"
         };
-        result.fit = Some(FitAdvice {
-            labels: ["Who moves?", "Why?", "Check it"],
-            cards: ["place_read", why, "place_try"].map(|key| card(key, None, &vars)),
-        });
+        result.fit = Some(FitAdvice::from_keys(
+            ["Who moves?", "Why?", "Check it"],
+            ["place_read", why, "place_try"],
+            &vars,
+        ));
         result.sweep = None;
         result.plan = None;
         return result;
@@ -2891,10 +2909,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             (Some(_), Some(_)) => "bore_change",
             _ => "bore_predict",
         };
-        result.fit = Some(FitAdvice {
-            labels: ["Across", "Depth", "Both checks"],
-            cards: [width, depth, check].map(|k| card(k, None, &vars)),
-        });
+        result.fit = Some(FitAdvice::from_keys(
+            ["Across", "Depth", "Both checks"],
+            [width, depth, check],
+            &vars,
+        ));
         return result;
     }
     if let Some(CamQuestion::Setup {
@@ -2956,10 +2975,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             ("{y}", mm(blank.origin[1])),
             ("{top}", mm(blank.origin[2])),
         ];
-        result.fit = Some(FitAdvice {
-            labels: ["Stock size", "Zero corner", "Try a side"],
-            cards: ["stock_size", "stock_corner", "stock_sides"].map(|k| card(k, None, &vars)),
-        });
+        result.fit = Some(FitAdvice::from_keys(
+            ["Stock size", "Zero corner", "Try a side"],
+            ["stock_size", "stock_corner", "stock_sides"],
+            &vars,
+        ));
         return result;
     }
     if let Some(mate) = result.mate {
@@ -2992,10 +3012,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             },
             if mate.pin { "mate_tilt" } else { "mate_center" },
         ];
-        result.fit = Some(FitAdvice {
-            labels: ["Which sizes?", "Any space?", "In real life?"],
-            cards: keys.map(|k| card(k, None, &vars)),
-        });
+        result.fit = Some(FitAdvice::from_keys(
+            ["Which sizes?", "Any space?", "In real life?"],
+            keys,
+            &vars,
+        ));
         return result;
     }
     if let Some(points) = result.ordinate {
@@ -3021,24 +3042,23 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             },
             "points_scale",
         ];
-        result.fit = Some(FitAdvice {
-            labels: ["From zero", "Which point?", "Paper scale"],
-            cards: keys.map(|k| card(k, None, &vars)),
-        });
+        result.fit = Some(FitAdvice::from_keys(
+            ["From zero", "Which point?", "Paper scale"],
+            keys,
+            &vars,
+        ));
         return result;
     }
     if let Some(sheet) = result.paper {
         result.fit = Some(paper_advice(sheet));
         return result;
     }
-    if let Some(order) = named_views::order(world, &receipt.owner, receipt.revision) {
+    if let Some(order) = named_views::order(world, owner, revision) {
         result.order = Some(order.stamp);
         result.fit = Some(plate::explain(&order));
         return result;
     }
-    if !scene.errors.is_empty()
-        || history::annie_has_failure(world, &receipt.owner, receipt.revision)
-    {
+    if !scene.errors.is_empty() || history::annie_has_failure(world, owner, revision) {
         result.pick = simple("failed");
         return result;
     }
@@ -3338,10 +3358,7 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
             }
         }
     };
-    FitAdvice {
-        labels: ["This link", "Why?", "What next?"],
-        cards: keys.map(|key| card(key, None, &vars)),
-    }
+    FitAdvice::from_keys(["This link", "Why?", "What next?"], keys, &vars)
 }
 
 fn move_advice(check: feature::Contact, edit: FitAdvice) -> FitAdvice {
@@ -3573,10 +3590,7 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
             ["edit_span", "edit_follow", "edit_verify"]
         }
     };
-    FitAdvice {
-        labels: ["This edit", "Why?", "What next?"],
-        cards: keys.map(|key| card(key, None, &vars)),
-    }
+    FitAdvice::from_keys(["This edit", "Why?", "What next?"], keys, &vars)
 }
 
 pub(super) fn answering_joint(world: &World) -> bool {
@@ -3726,8 +3740,8 @@ fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
     } else {
         why
     };
-    FitAdvice {
-        labels: [
+    FitAdvice::from_keys(
+        [
             "This pose",
             if joint.angle.is_some() {
                 "Why turn?"
@@ -3736,8 +3750,9 @@ fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
             },
             "What next?",
         ],
-        cards: [entry, why, next].map(|k| card(k, None, &vars)),
-    }
+        [entry, why, next],
+        &vars,
+    )
 }
 
 pub(super) fn answering_cam(world: &World) -> bool {
@@ -3969,50 +3984,32 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
 }
 
 pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
+    let (owner, revision) = (&receipt.owner, receipt.revision);
     world.get_resource::<Session>().is_some_and(|s| {
         s.receipt == *receipt
-            && offered(world, &receipt.owner)
+            && offered(world, owner)
             && s.answers.travel.as_ref().is_none_or(|saved| {
-                matches!(measure::fit_question(world, &receipt.owner, receipt.revision),
+                matches!(measure::fit_question(world, owner, revision),
                     Some(measure::FitQuestion::Target(now)) if &now == saved)
             })
             && s.answers.checked_holes.is_none_or(|saved| {
-                matches!(measure::fit_question(world, &receipt.owner, receipt.revision),
+                matches!(measure::fit_question(world, owner, revision),
                     Some(measure::FitQuestion::Range(now)) if now == saved)
             })
-            && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
+            && s.answers.edit == feature::edit_question(world, owner, revision)
             && s.answers.projection
-                == crate::native_editor::projection_question(
-                    world,
-                    &receipt.owner,
-                    receipt.revision,
-                )
-            && s.answers.sketch_size
-                == crate::native_editor::size_question(world, &receipt.owner, receipt.revision)
+                == crate::native_editor::projection_question(world, owner, revision)
+            && s.answers.sketch_size == crate::native_editor::size_question(world, owner, revision)
             && s.answers.placement == assembly::placement_reading(world)
-            && s.answers.saved.as_ref()
-                == history::saved::reading(world, &receipt.owner, receipt.revision)
-            && s.answers.returned
-                == body_appearance::received::question(world, &receipt.owner, receipt.revision)
-            && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
-            && s.answers.cam
-                == workbench::cam::cam_question(world, &receipt.owner, receipt.revision)
-            && s.answers.mate
-                == workbench::drawing_authoring::mate_question(
-                    world,
-                    &receipt.owner,
-                    receipt.revision,
-                )
+            && s.answers.saved.as_ref() == history::saved::reading(world, owner, revision)
+            && s.answers.returned == body_appearance::received::question(world, owner, revision)
+            && s.answers.joint == assembly::joint::question(world, owner, revision)
+            && s.answers.cam == workbench::cam::cam_question(world, owner, revision)
+            && s.answers.mate == workbench::drawing_authoring::mate_question(world, owner, revision)
             && s.answers.ordinate
-                == workbench::drawing_authoring::ordinate_question(
-                    world,
-                    &receipt.owner,
-                    receipt.revision,
-                )
-            && s.answers.paper
-                == workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision)
-            && s.answers.order
-                == named_views::order(world, &receipt.owner, receipt.revision).map(|o| o.stamp)
+                == workbench::drawing_authoring::ordinate_question(world, owner, revision)
+            && s.answers.paper == workbench::drawing_editor::on_paper(world, owner, revision)
+            && s.answers.order == named_views::order(world, owner, revision).map(|o| o.stamp)
             && s.angle
                 .is_none_or(|(_, shown)| native_viewport::interface_view(world).1 == shown)
             && annie_live::Focus::read(world, receipt).as_ref() == Some(&s.focus)

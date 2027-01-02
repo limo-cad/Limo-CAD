@@ -1872,44 +1872,28 @@ pub(super) fn paint(
                 );
             } else {
                 let (prev, next) = world.resource::<Library>().plans.neighbors(i);
-                if let Some(id) = prev {
+                let mut sheet_button = |label: &str, choice, column: u8, row: u8| {
+                    let left = x + f32::from(column) * (col + 4.);
+                    let top = foot + f32::from(row) * 32.;
                     button(
                         world,
                         widgets,
                         camera,
-                        "Previous sheet",
-                        Choice::Sheet(id),
-                        rect(x + col + 4., foot, col, 28.),
-                    )?;
+                        label,
+                        choice,
+                        rect(left, top, col, 28.),
+                    )
+                };
+                if let Some(id) = prev {
+                    sheet_button("Previous sheet", Choice::Sheet(id), 1, 0)?;
                 }
                 if let Some(id) = next {
-                    button(
-                        world,
-                        widgets,
-                        camera,
-                        "Next sheet",
-                        Choice::Sheet(id),
-                        rect(x + 2. * col + 8., foot, col, 28.),
-                    )?;
+                    sheet_button("Next sheet", Choice::Sheet(id), 2, 0)?;
                 } else if entry.key == "F1" {
-                    button(
-                        world,
-                        widgets,
-                        camera,
-                        "Save lids",
-                        Choice::Companions(i),
-                        rect(x + 2. * col + 8., foot, col, 28.),
-                    )?;
+                    sheet_button("Save lids", Choice::Companions(i), 2, 0)?;
                 }
                 if ready {
-                    button(
-                        world,
-                        widgets,
-                        camera,
-                        "Print sheet",
-                        Choice::Print(i),
-                        rect(x, foot + 32., col, 28.),
-                    )?;
+                    sheet_button("Print sheet", Choice::Print(i), 0, 1)?;
                 }
                 let (caption, choice) = match entry.key {
                     "F1b" | "F1c" | "F1d" => ("Save lids", Choice::Companions(i)),
@@ -1920,34 +1904,13 @@ pub(super) fn paint(
                     _ => ("Save book", Choice::Save),
                 };
                 if ready || !matches!(choice, Choice::SaveSheet(_)) {
-                    button(
-                        world,
-                        widgets,
-                        camera,
-                        caption,
-                        choice,
-                        rect(x + col + 4., foot + 32., col, 28.),
-                    )?;
+                    sheet_button(caption, choice, 1, 1)?;
                 }
                 if ready && entry.offers_kit() && entry.page.is_none() {
-                    button(
-                        world,
-                        widgets,
-                        camera,
-                        "Save sheet PDF",
-                        Choice::SaveSheet(i),
-                        rect(x + 2. * col + 8., foot + 32., col, 28.),
-                    )?;
+                    sheet_button("Save sheet PDF", Choice::SaveSheet(i), 2, 1)?;
                 }
                 if entry.recipe.is_some() {
-                    button(
-                        world,
-                        widgets,
-                        camera,
-                        "Open CAD job",
-                        Choice::Model(i),
-                        rect(x + 2. * col + 8., foot + 32., col, 28.),
-                    )?;
+                    sheet_button("Open CAD job", Choice::Model(i), 2, 1)?;
                 }
             }
             if !samples.is_empty() {
