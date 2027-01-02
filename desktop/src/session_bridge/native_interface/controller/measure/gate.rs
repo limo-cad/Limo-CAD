@@ -441,8 +441,13 @@ pub(super) fn paint(
         return comparison(world, camera, state, [x, y, w, h], dims);
     }
     let [a, b] = gate.axes();
-    let widgets = &mut state.widgets;
-    let z = MEASURE_CONTENT;
+    let mut panel = MeasurePanel {
+        world,
+        widgets: &mut state.widgets,
+        camera,
+        generation: state.generation,
+    };
+
     let area = |dx, dy, width, height| chrome::rect(x + 10. + dx, y + dy, width, height);
     let box_at = |dx, dy, width| Node {
         border: UiRect::all(px(1.)),
@@ -451,34 +456,27 @@ pub(super) fn paint(
         justify_content: JustifyContent::Center,
         ..area(dx, dy, width, 26.)
     };
-    let command = |action| NativeCommand::Measure(state.generation, Command::Gate(action));
+
     let col = (w - 28.) / 3.;
     let inner = w - 20.;
     let font = if w < 252. { 11. } else { 12. };
-    widgets.text(
-        world,
-        camera,
+    panel.text(
         "gate-along",
         area(0., 45., 60., 22.),
         &format!("Travel {}", AXES[gate.axis]),
         font,
-        z,
     );
     let axis_w = (inner - 66.) / 3.;
     for (i, axis) in AXES.into_iter().enumerate() {
         let label = format!("Pass along global {axis}");
         let mut control = InterfaceControl::button("solid/measure", label.clone());
         control.selected = Some(i == gate.axis);
-        widgets.button(
-            world,
-            camera,
+        panel.button(
             &label,
             control,
             Some(axis),
-            command(Action::Along(i)),
+            Command::Gate(Action::Along(i)),
             box_at(58. + i as f32 * (axis_w + 4.), 38., axis_w),
-            None,
-            z,
         )?;
     }
     for (i, (label, caption)) in [
@@ -489,47 +487,26 @@ pub(super) fn paint(
     .enumerate()
     {
         let top = 68. + i as f32 * 30.;
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             &format!("gate-label-{i}"),
             area(0., top + 5., 79., 21.),
             caption,
             font,
-            z,
         );
-        let mut control = InterfaceControl::button("solid/measure", label);
-        control.field = ControlField::Text {
-            value: gate.fields[i].clone(),
-            read_only: false,
-            selection: None,
-        };
-        control.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
-        widgets.button(
-            world,
-            camera,
+        let control = measure_input(label, gate.fields[i].clone(), FieldKeys::EnterAndEscape);
+        panel.button(
             label,
             control,
             None,
-            command(Action::Set(i)),
+            Command::Gate(Action::Set(i)),
             Node {
                 padding: UiRect::axes(px(5.), px(3.)),
                 ..box_at(82., top, inner - 82.)
             },
-            None,
-            z,
         )?;
     }
     let label = gate.spans(dims);
-    widgets.text(
-        world,
-        camera,
-        "gate-spans",
-        area(0., 128., inner, 32.),
-        &label,
-        font,
-        z,
-    );
+    panel.text("gate-spans", area(0., 128., inner, 32.), &label, font);
 
     let mut space = (h - 244.).min(200.);
     let tight = h < 318.;
@@ -538,47 +515,37 @@ pub(super) fn paint(
         let caption = "Turn inside";
         let ctrl =
             InterfaceControl::button("solid/measure", "Turn the body box inside the opening");
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "gate-turn",
             ctrl,
             Some(caption),
-            command(Action::Inside(Some(inside::Pose::Start))),
+            Command::Gate(Action::Inside(Some(inside::Pose::Start))),
             box_at(0., action_top, (inner - 4.) / 2.),
-            None,
-            z,
         )?;
-        interface_shell::caption_size(world, e, font);
-        let e = widgets.button(
-            world,
-            camera,
+        interface_shell::caption_size(panel.world, e, font);
+        let e = panel.button(
             "gate-all",
             InterfaceControl::button("solid/measure", "Compare six straight passes"),
             Some("Six ways"),
-            command(Action::Compare),
+            Command::Gate(Action::Compare),
             box_at((inner + 4.) / 2., action_top, (inner - 4.) / 2.),
-            None,
-            z,
         )?;
-        interface_shell::caption_size(world, e, font);
+        interface_shell::caption_size(panel.world, e, font);
         space = space.min(action_top - 158.);
     }
     if space >= 40. {
         draw_gate(
-            world,
-            widgets,
+            panel.world,
+            panel.widgets,
             camera,
             [x + 10., y + 155., inner, space],
             [dims[a], dims[b]],
             shown.map(|p| p.opening),
-            z,
+            MEASURE_CONTENT,
         );
     }
     let message = gate.message(dims);
-    widgets.text(
-        world,
-        camera,
+    panel.text(
         "gate-decision",
         area(
             0.,
@@ -588,7 +555,6 @@ pub(super) fn paint(
         ),
         &message,
         font,
-        z,
     );
     for (i, (act, label, caption)) in [
         (Action::Back, "Back to body measurement", "Back"),
@@ -608,18 +574,14 @@ pub(super) fn paint(
     {
         let mut control = InterfaceControl::button("solid/measure", label);
         control.disabled = act == Action::Check && trial.is_none();
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             &format!("gate-{act:?}"),
             control,
             Some(caption),
-            command(act),
+            Command::Gate(act),
             box_at(i as f32 * (col + 4.), h - 35., col),
-            None,
-            z,
         )?;
-        interface_shell::caption_size(world, e, font);
+        interface_shell::caption_size(panel.world, e, font);
     }
     Ok(())
 }

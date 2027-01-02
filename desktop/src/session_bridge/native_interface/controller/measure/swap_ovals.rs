@@ -236,16 +236,11 @@ pub(super) fn paint(
         font,
         z,
     );
-    let mut ctrl = InterfaceControl::button(
-        "solid/measure",
+    let ctrl = measure_input(
         "Loss on short axis of each part in millimeters",
+        trial.loss.clone(),
+        FieldKeys::EscapeOnly,
     );
-    ctrl.field = ControlField::Text {
-        value: trial.loss.clone(),
-        read_only: false,
-        selection: None,
-    };
-    ctrl.owned_keys = vec![KeyChord::plain("Escape")];
     widgets.button(
         world,
         camera,

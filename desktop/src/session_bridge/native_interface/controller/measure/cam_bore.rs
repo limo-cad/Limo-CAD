@@ -216,13 +216,7 @@ pub(super) fn paint(
         .ok_or("Open Bore first")?;
     let valid = fit::dimension(&trial.text).is_some();
     let label = "Trial distance from disk center in millimeters";
-    let mut control = InterfaceControl::button("solid/measure", label);
-    control.field = ControlField::Text {
-        value: trial.text.clone(),
-        read_only: false,
-        selection: None,
-    };
-    control.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
+    let control = measure_input(label, trial.text.clone(), FieldKeys::EnterAndEscape);
     state.widgets.text(
         world,
         camera,

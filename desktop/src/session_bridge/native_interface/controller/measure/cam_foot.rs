@@ -369,13 +369,7 @@ pub(in super::super) fn paint(
             size,
             z,
         );
-        let mut control = InterfaceControl::button("solid/measure", label);
-        control.field = ControlField::Text {
-            value: draft.fields[i].clone(),
-            read_only: false,
-            selection: None,
-        };
-        control.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
+        let control = measure_input(label, draft.fields[i].clone(), FieldKeys::EnterAndEscape);
         state.widgets.button(
             world,
             camera,

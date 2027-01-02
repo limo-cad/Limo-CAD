@@ -10,6 +10,69 @@ use limo_cad_occt::measurement::{
 use native_viewport::{
     NativePick, NativePickPurpose, ViewportMeasurementLine, ViewportPresentation,
 };
+
+enum FieldKeys {
+    EnterAndEscape,
+    EscapeOnly,
+}
+
+fn measure_input(label: impl Into<String>, value: String, keys: FieldKeys) -> InterfaceControl {
+    let mut control = InterfaceControl::button("solid/measure", label);
+    control.field = ControlField::Text {
+        value,
+        read_only: false,
+        selection: None,
+    };
+    control.owned_keys = match keys {
+        FieldKeys::EnterAndEscape => vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")],
+        FieldKeys::EscapeOnly => vec![KeyChord::plain("Escape")],
+    };
+    control
+}
+
+// A paint pass binds every action to the same measurement generation.
+struct MeasurePanel<'a> {
+    world: &'a mut World,
+    widgets: &'a mut chrome::Widgets,
+    camera: Entity,
+    generation: u64,
+}
+
+impl MeasurePanel<'_> {
+    fn text(&mut self, key: &str, bounds: Node, value: &str, size: f32) {
+        self.widgets.text(
+            self.world,
+            self.camera,
+            key,
+            bounds,
+            value,
+            size,
+            MEASURE_CONTENT,
+        );
+    }
+
+    fn button(
+        &mut self,
+        key: &str,
+        control: InterfaceControl,
+        caption: Option<&str>,
+        action: Command,
+        bounds: Node,
+    ) -> Result<Entity, String> {
+        self.widgets.button(
+            self.world,
+            self.camera,
+            key,
+            control,
+            caption,
+            NativeCommand::Measure(self.generation, action),
+            bounds,
+            None,
+            MEASURE_CONTENT,
+        )
+    }
+}
+
 fn mm(value: f64) -> String {
     format!("{value:.6}")
         .trim_end_matches('0')
