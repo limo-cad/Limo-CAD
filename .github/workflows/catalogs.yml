@@ -1,0 +1,47 @@
+name: Embedded catalogs
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 6 * * 3'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify pinned materials and printer profiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: repository-tools-repository-tooling
+      # Cache only upstream inputs. Both paths regenerate and compare the
+      # catalogs, including per-file hashes. Tags, manual and weekly runs fetch afresh.
+      - name: Cache pinned sources
+        id: sources
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            target/material-sources
+            target/printer-profiles
+          key: catalog-sources-v1-${{ hashFiles('crates/export/presets/sources.json', 'crates/export/presets/catalog.json', 'crates/core/data/printer-sources.json', 'crates/core/data/printers.json') }}
+      - name: Verify cached sources
+        if: steps.sources.outputs.cache-hit == 'true'
+        run: |
+          cargo xtask materials --check
+          cargo xtask printer-profiles --check
+      - name: Fetch and verify pinned sources
+        if: steps.sources.outputs.cache-hit != 'true'
+        run: |
+          cargo xtask materials --fetch --check
+          cargo xtask printer-profiles --fetch --check
