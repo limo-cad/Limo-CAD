@@ -93,6 +93,9 @@ pub fn find(id: &str) -> Option<&'static Guide> {
 }
 
 #[cfg(test)]
+mod search_cases;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     #[test]
@@ -121,20 +124,15 @@ mod tests {
             assert_eq!(result.body, guide.page().body);
             assert!(result.demonstrations.is_empty());
         }
-        for (query, id) in [
-            ("secondary units", "measure_precision"),
+        for (query, id) in search_cases::QUERIES.into_iter().chain([
             ("XYZ delta", "measure_delta"),
-            ("local axes", "measure_delta"),
-            ("missing hole", "history"),
-            ("hidden body", "browser"),
-            ("outside the bed", "print_prep"),
             ("swept study", "assembly_inspect"),
             ("round opening", "measure_rim"),
             ("bolt circle", "drawing_bolt_circle"),
             ("baseline dimension", "drawing_baseline_dimension"),
             ("thread milling", "cam_thread"),
             ("plunge milling", "cam_plunge2d"),
-        ] {
+        ]) {
             assert!(
                 store
                     .search(query, Some(5))
