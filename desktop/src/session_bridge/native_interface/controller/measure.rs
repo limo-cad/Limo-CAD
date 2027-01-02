@@ -577,7 +577,11 @@ fn open(
     state.revision = revision;
     state.visible = true;
     state.angle = None;
-    state.on_left = body_appearance::received::checking(world, owner, revision);
+    // Decide once per session. At high UI scales the panel can share the
+    // Browser's footprint and leave the entire modelling area pickable.
+    state.on_left = body_appearance::received::checking(world, owner, revision)
+        || interface_shell::window_ui_size(world)
+            .is_some_and(|size| panel::fits_over_browser(size.x));
     state.panel_moved = false;
     state.units = engine.document_units();
     let (_, _, view, _) = native_viewport::interface_view(world);

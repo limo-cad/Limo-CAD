@@ -25,9 +25,9 @@ impl RibbonButton {
     ) -> Color {
         if self.finish {
             return if hover && !disabled {
-                Color::srgb(88. / 255. * 1.1, 166. / 255. * 1.1, 92. / 255. * 1.1)
+                Color::srgb_u8(33, 103, 55)
             } else {
-                Color::srgb_u8(88, 166, 92)
+                Color::srgb_u8(42, 123, 65)
             };
         }
         if disabled {
@@ -46,7 +46,7 @@ impl RibbonButton {
         } else if disabled {
             css_mix(theme.mute, theme.header, 0.4)
         } else {
-            theme.mute
+            theme.ink
         }
     }
     pub(super) fn label(&self) -> &str {
@@ -1170,6 +1170,41 @@ mod tests {
             assert_eq!(world.get::<InterfaceLabel>(control).unwrap().0, label);
             assert_eq!(world.get::<InterfaceControl>(control).unwrap(), &binding);
             assert_eq!(world.entities().len(), count);
+        }
+    }
+
+    #[test]
+    fn enabled_ribbon_captions_keep_normal_text_contrast() {
+        use crate::app_preferences::{palette::viewport_palette, ResolvedTheme};
+
+        let luminance = |color: Color| {
+            let c = color.to_linear();
+            0.2126 * c.red + 0.7152 * c.green + 0.0722 * c.blue
+        };
+        for mode in [ResolvedTheme::Light, ResolvedTheme::Dark] {
+            let theme = ViewportUiTheme::from_palette(viewport_palette(mode));
+            for finish in [false, true] {
+                let button = RibbonButton {
+                    finish,
+                    display_label: String::new(),
+                    message_key: None,
+                };
+                let ink = luminance(button.ink(theme, false));
+                for (active, hover) in [(false, false), (false, true), (true, false), (true, true)]
+                {
+                    let fill = button.fill(theme, active, hover, false);
+                    let bg = luminance(if fill == Color::NONE {
+                        theme.header
+                    } else {
+                        fill
+                    });
+                    let ratio = (ink.max(bg) + 0.05) / (ink.min(bg) + 0.05);
+                    assert!(
+                        ratio >= 4.5,
+                        "{mode:?} finish={finish} active={active} hover={hover} ratio={ratio}"
+                    );
+                }
+            }
         }
     }
 
