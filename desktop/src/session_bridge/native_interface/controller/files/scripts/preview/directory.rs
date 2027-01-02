@@ -793,13 +793,15 @@ pub(super) fn paint(
     let language = lesson::language(world);
     let t = |label| guides::label(language, label);
     let mut card = card::Card::library(width, height);
-    if measure::help_on_left(world, width, card.width) {
+    let d = &world.resource::<Files>().script.preview.directory;
+    if matches!(d.guide, Some(("navigate", _))) && !d.enlarged {
+        card.beside_dial(workbench::dial(world).map_or(width, |dial| dial.x as f32));
+    } else if measure::help_on_left(world, width, card.width) {
         card.x = 16.;
     }
     let nav = card::navigation_height(world);
     let (x, y, w) = (card.x + 16., card.y + nav + 48., card.width - 32.);
     let space = (height - y - 12.).max(220.);
-    let d = &world.resource::<Files>().script.preview.directory;
     if let Some((id, step)) = d.guide {
         let g = guides::localized(id, language).ok_or("Unknown Help guide")?;
         if d.enlarged {
@@ -2043,6 +2045,20 @@ pub(super) fn paint(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn navigation_guide_leaves_room_to_drag_the_dial_at_both_layouts() {
+        for (width, height, dial_x) in [
+            (1360., 860., 1244.),
+            (1200. / 1.5, 760. / 1.5, 540.),
+            (1200. / 1.75, 760. / 1.75, 1200. / 1.75 - 260.),
+        ] {
+            let mut card = card::Card::library(width, height);
+            card.beside_dial(dial_x);
+            assert!(card.width >= 360.);
+            assert!(card.x + card.width + 16. <= dial_x);
+        }
+    }
+
     #[test]
     fn native_wheel_belongs_only_to_the_visible_help_list_in_its_current_document() {
         use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
