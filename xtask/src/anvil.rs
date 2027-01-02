@@ -1,5 +1,6 @@
 //! Read-only design reviews for human and agent designers.
 mod finding;
+mod help;
 use limo_cad_annie_ai as grok;
 mod input;
 
@@ -395,6 +396,7 @@ fn evidence(previous: Option<&Design>, current: &Design) -> Result<Value> {
                 .push(json!(key));
         }
     }
+    help::append(after, &mut evidence)?;
     ensure!(
         serde_json::to_vec(&evidence)?.len() <= MAX_EVIDENCE,
         "Design review evidence exceeds {MAX_EVIDENCE} bytes"
@@ -484,6 +486,20 @@ mod tests {
             reports[1]["model_evidence"]["extrudes"]["after"][0]["depth"],
             30
         );
+    }
+
+    #[test]
+    fn review_includes_placement_help_without_inferring_an_operation() {
+        let mut current = design(10);
+        Arc::make_mut(current.model.as_mut().unwrap()).insert("sketches".into(), json!([{}]));
+        let review = evidence(None, &current).unwrap();
+        assert_eq!(review["local_help"][0]["id"], "concepts.agent-mcp-workflow");
+        assert!(review["local_help"][0]["body"]
+            .as_str()
+            .unwrap()
+            .contains("1.37"));
+        assert_eq!(review["model_evidence"]["sketches"]["current"], json!([{}]));
+        assert!(serde_json::to_vec(&review).unwrap().len() <= MAX_EVIDENCE);
     }
 
     #[test]

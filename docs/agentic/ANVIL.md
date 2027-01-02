@@ -21,6 +21,28 @@ Use the session ID returned by the existing MCP tool `cad_list_sessions`. Use `-
 
 `--project` accepts a saved Limo project or versioned `model.json`. `--source` accepts one UTF-8 design source file of up to 8 KiB. A source file can be reviewed alone or alongside a model, including an attached session. Annie reads the source as evidence. Script execution and replay stay in the existing tools.
 
+## Check the Help Annie receives
+
+Run `cargo xtask annie --dry-run --project ./part.limo` on a saved project
+with a sketch. Inspect `evidence.local_help`. The placement excerpt from
+`concepts.agent-mcp-workflow` explains why a center at 1.37 mm and a rim at
+2.97 mm give a 1.60 mm radius. For an assembly with joints or multiple
+occurrences, look for `concepts.assembly-interference`. Each entry identifies
+its Help page and the SHA-256 of the excerpt's UTF-8 body. Design evidence
+gets priority within the 48 KiB limit. If space is tight, Annie keeps the
+opening paragraphs before dropping any references. A source-only review
+has no model sections to select these references.
+
+In the desktop, the offline tutor has specific recovery hints for Snap,
+circles and boxes. When connected coaching is enabled, a lesson keeps its
+first Help page. For those operations Annie also receives the placement
+section, whether the operation succeeded or was rejected. Search fills the
+remaining slots, up to three distinct excerpts of 1,200 characters each.
+Localized lessons use the current language. The placement example is in
+English. Both paths use bundled content and work independently of external
+skill installation. A reference example describes what to check. Measure
+the actual part before concluding that a point moved.
+
 ## Use Annie in CAD
 
 Open a matching desktop build and select **Annie** in the top bar. The switch is saved in application preferences. Local review follows the active document, including the replacement CAD session created by Undo. The desktop reads completed model publications in the background and matches each note against the current document and revision. A normal session needs no CLI watcher or cloud sign-in.

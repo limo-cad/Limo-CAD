@@ -35,6 +35,21 @@
       "observation": "Picture the two parts moving. What should stay still?",
       "action": "Check each joint’s references. Is another joint holding them still?"
     },
+    "snap": {
+      "title": "Check Snap before retrying",
+      "observation": "Snap can change even when you see an error. Is a sketch active?",
+      "action": "Check Snap in the sketch. Restore the old setting before finishing."
+    },
+    "circle": {
+      "title": "Where did the center land?",
+      "observation": "Snap can move the center even when the diameter looks right.",
+      "action": "Check Snap in the active sketch. Measure the center and radius."
+    },
+    "box_placement": {
+      "title": "Check the first corner",
+      "observation": "A sketch may still be open. Did Snap bring two corners together?",
+      "action": "Inspect the sketch and its corner positions before trying again."
+    },
     "sketch": {
       "title": "Sketch change was rejected",
       "observation": "The last change didn’t take. Point to what you meant to move.",

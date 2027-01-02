@@ -214,6 +214,9 @@ pub(super) struct Recovery {
     pub combine: Card,
     pub solid: Card,
     pub assembly: Card,
+    pub snap: Card,
+    pub circle: Card,
+    pub box_placement: Card,
     pub sketch: Card,
 }
 
