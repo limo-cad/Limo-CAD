@@ -496,18 +496,13 @@ fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected()
     };
     for scale in [1., 1.5, 1.75] {
         let (width, height) = (1360. / scale, 860. / scale);
+        let repaint = |world: &mut World, state: &mut State| {
+            state.widgets.begin();
+            paint(world, camera, state, UnitSystem::Mm, width, height).unwrap();
+            state.widgets.finish(world);
+        };
         state.rim_trace = None;
-        state.widgets.begin();
-        paint(
-            &mut world,
-            camera,
-            &mut state,
-            UnitSystem::Mm,
-            width,
-            height,
-        )
-        .unwrap();
-        state.widgets.finish(&mut world);
+        repaint(&mut world, &mut state);
         for label in ["Length", "Radius", "Diameter"] {
             let index = rows(&state, UnitSystem::Mm)
                 .iter()
@@ -523,17 +518,7 @@ fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected()
         }
         state.choose(Field::Precision, "6".into());
         state.choose(Field::Secondary, "in".into());
-        state.widgets.begin();
-        paint(
-            &mut world,
-            camera,
-            &mut state,
-            UnitSystem::Mm,
-            width,
-            height,
-        )
-        .unwrap();
-        state.widgets.finish(&mut world);
+        repaint(&mut world, &mut state);
         for index in 1..=3 {
             let e = state
                 .widgets
@@ -549,17 +534,7 @@ fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected()
         state.choose(Field::Secondary, "none".into());
         for diameter in [false, true, false] {
             state.rim_trace = Some(diameter);
-            state.widgets.begin();
-            paint(
-                &mut world,
-                camera,
-                &mut state,
-                UnitSystem::Mm,
-                width,
-                height,
-            )
-            .unwrap();
-            state.widgets.finish(&mut world);
+            repaint(&mut world, &mut state);
             let panel = world
                 .get::<Node>(state.widgets.entity("measure-panel").unwrap())
                 .unwrap();

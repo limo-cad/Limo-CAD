@@ -399,7 +399,12 @@ pub(super) fn paint(
     let rim = study.vertical_rim.ok_or("Pick a vertical hole first")?;
     let gaps = study.gaps()?;
     let show = study.post.checked;
-    let widgets = &mut state.widgets;
+    let mut panel = MeasurePanel {
+        world,
+        widgets: &mut state.widgets,
+        camera,
+        generation: state.generation,
+    };
     let area = |left, top, width, height| chrome::rect(x + left, y + top, width, height);
     let button = |left, top, width| Node {
         border: UiRect::all(px(1.)),
@@ -412,15 +417,7 @@ pub(super) fn paint(
         number(rim.x),
         number(rim.y)
     );
-    widgets.text(
-        world,
-        camera,
-        "post-origin",
-        area(10., 39., w - 20., 48.),
-        &heading,
-        11.5,
-        MEASURE_CONTENT,
-    );
+    panel.text("post-origin", area(10., 39., w - 20., 48.), &heading, 11.5);
     for (index, (label, caption)) in [
         ("Post X in model millimeters", "Post X"),
         ("Post Y in model millimeters", "Post Y"),
@@ -429,32 +426,18 @@ pub(super) fn paint(
     .enumerate()
     {
         let top = 89. + index as f32 * 32.;
-        widgets.text(
-            world,
-            camera,
-            caption,
-            area(10., top + 5., 55., 20.),
-            caption,
-            11.5,
-            MEASURE_CONTENT,
+        panel.text(caption, area(10., top + 5., 55., 20.), caption, 11.5);
+        let field = measure_input(
+            label,
+            study.post.fields[index].clone(),
+            FieldKeys::EnterAndEscape,
         );
-        let mut field = InterfaceControl::button("solid/measure", label);
-        field.field = ControlField::Text {
-            value: study.post.fields[index].clone(),
-            read_only: false,
-            selection: None,
-        };
-        field.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
-        widgets.button(
-            world,
-            camera,
+        panel.button(
             label,
             field,
             None,
-            NativeCommand::Measure(state.generation, Command::Allowance(index)),
+            Command::Allowance(index),
             button(68., top, w - 78.),
-            None,
-            MEASURE_CONTENT,
         )?;
     }
     let result = answer(study);
@@ -463,25 +446,19 @@ pub(super) fn paint(
             && result.lines().count() as f32 * 14. <= h - 268.
             && result.lines().all(|l| l.chars().count() <= 30)
     }) {
-        m.center_map(world, camera, widgets, [x, y, w, h]);
-        widgets.text(
-            world,
-            camera,
+        m.center_map(panel.world, camera, panel.widgets, [x, y, w, h]);
+        panel.text(
             "post-result",
             area(10., 153., w - 20., h - 268.),
             &result,
             11.5,
-            MEASURE_CONTENT,
         );
     } else {
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             "post-result",
             area(10., 156., w - 20., h - 202.),
             &result,
             11.5,
-            MEASURE_CONTENT,
         );
     }
     let width = if show { (w - 28.) / 3. } else { (w - 24.) / 2. };
@@ -518,18 +495,14 @@ pub(super) fn paint(
         }
         let mut control = InterfaceControl::button("solid/measure", label);
         control.disabled = command == Command::CheckGap && study.trial().is_err();
-        let entity = widgets.button(
-            world,
-            camera,
+        let entity = panel.button(
             key,
             control,
             Some(short),
-            NativeCommand::Measure(state.generation, command),
+            command,
             button(left, h - 39., width),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, entity, 11.5);
+        interface_shell::caption_size(panel.world, entity, 11.5);
     }
     Ok(())
 }

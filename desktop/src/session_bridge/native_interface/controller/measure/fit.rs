@@ -964,7 +964,12 @@ pub(super) fn paint(
     if study.bench.open() {
         return swaps::paint(world, camera, state, [x, y, w, h]);
     }
-    let widgets = &mut state.widgets;
+    let mut panel = MeasurePanel {
+        world,
+        widgets: &mut state.widgets,
+        camera,
+        generation: state.generation,
+    };
     let box_at = |left, top, width, height| Node {
         border: UiRect::all(px(1.)),
         border_radius: BorderRadius::all(px(5.)),
@@ -989,9 +994,7 @@ pub(super) fn paint(
     } else {
         (w - 24.) / 2.
     };
-    widgets.button(
-        world,
-        camera,
+    panel.button(
         "measure-pin-back",
         InterfaceControl::button(
             "solid/measure",
@@ -1008,79 +1011,54 @@ pub(super) fn paint(
         } else {
             "Back"
         }),
-        NativeCommand::Measure(
-            state.generation,
-            if hole.is_some() {
-                Command::SizeHole
-            } else if rule {
-                Command::Rule
-            } else {
-                Command::BackToMeasure
-            },
-        ),
+        if hole.is_some() {
+            Command::SizeHole
+        } else if rule {
+            Command::Rule
+        } else {
+            Command::BackToMeasure
+        },
         box_at(10., h - 39., button_width, 28.),
-        None,
-        MEASURE_CONTENT,
     )?;
     let (title, description) = match study.headings() {
         Err(reason) => {
-            widgets.text(
-                world,
-                camera,
-                "fit-no-opening",
-                row(43., 124.),
-                reason,
-                12.,
-                MEASURE_CONTENT,
-            );
+            panel.text("fit-no-opening", row(43., 124.), reason, 12.);
             return Ok(());
         }
         Ok(values) => values,
     };
     let starter = study.starter().filter(|_| !rule);
     if let Some(value) = &starter {
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "pin-example",
             InterfaceControl::button("solid/measure", format!("Try a {value} mm pin")),
             Some(&format!("Try {value}")),
-            NativeCommand::Measure(state.generation, Command::ExamplePin),
+            Command::ExamplePin,
             box_at(w - 84., 37., 74., 24.),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 11.);
+        interface_shell::caption_size(panel.world, e, 11.);
     }
     let offer_rule = !rule && !study.two() && study.revealed;
     if offer_rule {
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "pin-rule",
             InterfaceControl::button("solid/measure", "Compare a total gap rule"),
             Some("Gap rule"),
-            NativeCommand::Measure(state.generation, Command::Rule),
+            Command::Rule,
             box_at(w - 84., 37., 74., 24.),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 11.);
+        interface_shell::caption_size(panel.world, e, 11.);
     }
     let offer_post = offer_rule && study.vertical_rim.is_some();
     let description = if offer_post {
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "post-open",
             InterfaceControl::button("solid/measure", "Check a fixed post at model X and Y"),
             Some("Post XY"),
-            NativeCommand::Measure(state.generation, Command::Post),
+            Command::Post,
             box_at(w - 84., 64., 74., 24.),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 11.);
+        interface_shell::caption_size(panel.world, e, 11.);
         match study.target {
             Target::One {
                 path: Channel::Floor(z),
@@ -1096,18 +1074,14 @@ pub(super) fn paint(
         description
     };
     if size_button {
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "size-hole",
             InterfaceControl::button("solid/measure", "Size the hole for this trial pin"),
             Some("Size hole"),
-            NativeCommand::Measure(state.generation, Command::SizeHole),
+            Command::SizeHole,
             box_at(w - 84., 37., 74., 24.),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 11.);
+        interface_shell::caption_size(panel.world, e, 11.);
     }
     let (title, description) = if hole.is_some() {
         let [least, most, pin] = &study.rule.fields;
@@ -1128,9 +1102,7 @@ pub(super) fn paint(
     } else {
         (title, description)
     };
-    widgets.text(
-        world,
-        camera,
+    panel.text(
         "pin-rim",
         if offer_rule || size_button || starter.is_some() {
             chrome::rect(x + 10., y + 41., w - 98., 19.)
@@ -1139,11 +1111,8 @@ pub(super) fn paint(
         },
         &title,
         if offer_rule || size_button { 11.5 } else { 12. },
-        MEASURE_CONTENT,
     );
-    widgets.text(
-        world,
-        camera,
+    panel.text(
         "pin-depth",
         if offer_post {
             chrome::rect(x + 10., y + 68., w - 98., 20.)
@@ -1152,7 +1121,6 @@ pub(super) fn paint(
         },
         &description,
         11.,
-        MEASURE_CONTENT,
     );
     let start = if offer_post { 92. } else { 83. };
     let spacing = if h < 350. { 28. } else { 32. };
@@ -1189,32 +1157,19 @@ pub(super) fn paint(
     };
     for (index, &(label, caption)) in labels.iter().enumerate() {
         let top = start + index as f32 * spacing;
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             &format!("gap-label-{index}"),
             chrome::rect(x + 10., y + top + 6., 90., 18.),
             caption,
             11.,
-            MEASURE_CONTENT,
         );
-        let mut control = InterfaceControl::button("solid/measure", label);
-        control.field = ControlField::Text {
-            value: fields[index].clone(),
-            read_only: false,
-            selection: None,
-        };
-        control.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
-        widgets.button(
-            world,
-            camera,
+        let control = measure_input(label, fields[index].clone(), FieldKeys::EnterAndEscape);
+        panel.button(
             label,
             control,
             None,
-            NativeCommand::Measure(state.generation, Command::Allowance(index)),
+            Command::Allowance(index),
             box_at(100., top, w - 110., spacing - 3.),
-            None,
-            MEASURE_CONTENT,
         )?;
     }
     if compare {
@@ -1223,58 +1178,42 @@ pub(super) fn paint(
         } else {
             ("Keep the first pin centred", "Fix first")
         };
-        widgets.button(
-            world,
-            camera,
+        panel.button(
             "pin-anchor",
             InterfaceControl::button("solid/measure", action),
             Some(text),
-            NativeCommand::Measure(state.generation, Command::AnchorFirst),
+            Command::AnchorFirst,
             box_at(14. + button_width, h - 39., button_width, 28.),
-            None,
-            MEASURE_CONTENT,
         )?;
     }
     if swap {
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "pin-swaps-open",
             InterfaceControl::button("solid/measure", "Swap pins and guides"),
             Some("Swaps"),
-            NativeCommand::Measure(state.generation, Command::Swap(swaps::Action::Open)),
+            Command::Swap(swaps::Action::Open),
             box_at(14. + button_width, h - 39., button_width, 28.),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 12.);
+        interface_shell::caption_size(panel.world, e, 12.);
     }
     if hole.is_some_and(|h| h.checked) {
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "hole-history",
             InterfaceControl::button("solid/measure", "Trace the measured body in Design History"),
             Some("History"),
-            NativeCommand::Measure(state.generation, Command::BodyHistory),
+            Command::BodyHistory,
             box_at(14. + button_width, h - 39., button_width, 28.),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 11.);
+        interface_shell::caption_size(panel.world, e, 11.);
     } else if rule && hole.is_none() {
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "gap-depth",
             InterfaceControl::button("solid/measure", "Check insertion depth"),
             Some("Depth"),
-            NativeCommand::Measure(state.generation, Command::Reach),
+            Command::Reach,
             box_at(14. + button_width, h - 39., button_width, 28.),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 12.);
+        interface_shell::caption_size(panel.world, e, 12.);
     }
     let label = if let Some(hole) = hole {
         if hole.checked {
@@ -1307,9 +1246,7 @@ pub(super) fn paint(
     } else {
         !study.ready()
     };
-    let check = widgets.button(
-        world,
-        camera,
+    let check = panel.button(
         "pin-check",
         reveal,
         Some(
@@ -1321,55 +1258,38 @@ pub(super) fn paint(
                 label
             },
         ),
-        NativeCommand::Measure(state.generation, Command::CheckGap),
+        Command::CheckGap,
         box_at(w - button_width - 10., h - 39., button_width, 28.),
-        None,
-        MEASURE_CONTENT,
     )?;
     if rule {
-        interface_shell::caption_size(world, check, 11.);
+        interface_shell::caption_size(panel.world, check, 11.);
     }
     let top = start + 4. + spacing * labels.len() as f32;
     if rule {
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             "gap-rule-answer",
             row(top, h - 45. - top),
             &study.rule_answer(),
             11.5,
-            MEASURE_CONTENT,
         );
         return Ok(());
     }
     let (message, tip) = study.outcome();
     if study.pin_section().is_some() {
-        widgets.text(
-            world,
-            camera,
-            "pin-gaps",
-            row(top, 48.),
-            &message,
-            11.5,
-            MEASURE_CONTENT,
-        );
+        panel.text("pin-gaps", row(top, 48.), &message, 11.5);
         let (action, short) = if study.at_wall {
             ("Centre the trial pin in the measured rim", "Centre pin")
         } else {
             ("Slide the trial pin to touch one wall", "Touch wall")
         };
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "move-trial-pin",
             InterfaceControl::button("solid/measure", action),
             Some(short),
-            NativeCommand::Measure(state.generation, Command::SlidePin),
+            Command::SlidePin,
             box_at(10., top + 51., 90., 27.),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 11.);
+        interface_shell::caption_size(panel.world, e, 11.);
         let hint = if matches!(
             study.target,
             Target::One {
@@ -1383,35 +1303,21 @@ pub(super) fn paint(
         } else {
             "Predict the gap\nat the far side."
         };
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             "pin-tip",
             chrome::rect(x + 106., y + top + 50., w - 116., 36.),
             hint,
             10.5,
-            MEASURE_CONTENT,
         );
         return Ok(());
     }
     let detail = if study.revealed { 64. } else { 38. };
-    widgets.text(
-        world,
-        camera,
-        "pin-gaps",
-        row(top, detail),
-        &message,
-        11.5,
-        MEASURE_CONTENT,
-    );
-    widgets.text(
-        world,
-        camera,
+    panel.text("pin-gaps", row(top, detail), &message, 11.5);
+    panel.text(
         "pin-tip",
         row(top + detail + 2., h - 46. - top - detail),
         tip,
         10.5,
-        MEASURE_CONTENT,
     );
     Ok(())
 }
