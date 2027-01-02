@@ -1,11 +1,18 @@
 use super::*;
 
+const BROWSER_WIDTH: f32 = 240.;
+const SIDE_INSET: f32 = 12.;
+
 pub(super) fn panel_width(width: f32) -> f32 {
     // In a scaled window the Browser already takes up 240 logical pixels.
     // Leave the centre and both sides of a centred hole available for picking.
-    ((width - 240.) * 0.35)
+    ((width - BROWSER_WIDTH) * 0.35)
         .clamp(216., 324.)
-        .min((width - 24.).max(200.))
+        .min((width - 2. * SIDE_INSET).max(200.))
+}
+
+pub(super) fn fits_over_browser(width: f32) -> bool {
+    panel_width(width) + SIDE_INSET <= BROWSER_WIDTH
 }
 
 pub(super) fn paint(
@@ -24,9 +31,9 @@ pub(super) fn paint(
     let narrow = w < 294.;
     let compact = height < 650.;
     let x = if state.panel_left() {
-        12.
+        SIDE_INSET
     } else {
-        (width - w - 12.).max(0.)
+        (width - w - SIDE_INSET).max(0.)
     };
     // Keep the controls stationary as units change. Reserve enough vertical
     // room for a section heading and three paired rim readings at 175%.

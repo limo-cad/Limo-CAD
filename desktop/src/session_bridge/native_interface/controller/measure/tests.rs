@@ -2,6 +2,15 @@ use super::*;
 use limo_cad_core::EdgeId;
 use limo_cad_occt::measurement::MeasurementProperties;
 
+#[test]
+fn compact_measure_panel_can_leave_the_entire_canvas_clear() {
+    for width in [1200. / 1.75, 1200. / 1.5] {
+        assert!(panel::fits_over_browser(width));
+        assert!(12. + panel::panel_width(width) <= 240.);
+    }
+    assert!(!panel::fits_over_browser(1360.));
+}
+
 fn selected(occurrence: Option<u64>) -> MeasurementSelection {
     MeasurementSelection {
         body_id: BodyId(1),
