@@ -1,4 +1,4 @@
-﻿# Limo CAD runtime identity
+# Limo CAD runtime identity
 
 The Bevy desktop and MCP share the same Rust engine. The desktop workspace is
 `desktop/`; all engine crates use `limo-cad-*` package names and `limo_cad_*`
@@ -22,8 +22,36 @@ at level 3 with incremental compilation. `--release` selects full optimization.
 `--restart` explicitly terminates canonical GUI processes without saving. Before
 stopping any GUI, deployment checks every selected canonical process. A headless
 worker or unavailable launch arguments blocks that whole stop pass; the owning
-client must preserve its document and close the worker first. Without `--restart`,
-a changed build cannot replace a running installation.
+client must preserve its document and close the worker first. A normal deployment refuses to replace a running installation without `--restart`.
+
+For an executable-only update of a managed release with active headless
+documents, use `cargo xtask deploy-native --release --update-only`. The task
+checks the source binding, channel, native control mode, profile, SDK, every
+installed hash and the entire non-executable payload. Close GUI windows first.
+An unknown process or changed dependency blocks this path. The task never
+stops workers, launches the app or rewrites client settings. New launches use
+the new image. Already running workers keep the old image until their clients
+save and close them. The two file renames are separate operations. Avoid
+launching during promotion. A failed verification restores the old image and
+manifest without rotating any backups.
+
+**Rollback retention.** The updater leaves one routine recovery copy in a
+`.native-previous-*` directory beside the installation. It writes
+`promotion-pending` before moving the old image and clears that marker only
+after the new installation verifies. Before retiring older copies it checks
+the new recovery pair against the manifest verified before the update. If
+that check fails, all older copies stay in place.
+
+Only a strictly earlier installation from the same checkout with compatible
+build settings, SDK and dependencies qualifies. The directory must contain
+only `previous.bin` and `runtime-manifest.json`. The recorded executable
+hash, its single payload entry and the file's SHA-256 must agree. A worker
+using the image, a lock on either file, a link, extra files, or an uncertain
+identity or installation time can leave additional copies. The updater
+reports skipped copies. After an interruption, preserve the printed directory,
+including any `promotion-pending` or `unverified.bin`, until recovery has
+been verified and the previous workers have exited.
+
 `--jobs N` controls build concurrency and `CARGO_TARGET_DIR` retains the shared cache.
 
 The managed installation's `runtime-manifest.json` binds the executable to its
@@ -153,6 +181,9 @@ The profile is `org.limocad.desktop`. On first launch the complete previous
 `org.nbcad.desktop` folder moves atomically, preserving preferences, private
 libraries and recovery data. A `LIMO_CAD_CONFIG_DIR` override bypasses migration.
 If both profiles exist, startup reports the conflict without overwriting either.
+One exception lets a current installation start when the old folder is empty
+or contains only an empty `cam-posts` directory. Both folders stay in place.
+An actual post, another entry or a link in the old folder still blocks startup.
 
 New desktop leases and inboxes use the private `limo-cad-sessions` registry
 (with the effective user ID appended on Unix). During deployment, save and close

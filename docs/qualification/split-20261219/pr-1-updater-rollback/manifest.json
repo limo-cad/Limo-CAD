@@ -1,0 +1,23 @@
+﻿{
+    "branch":  "split/1-updater-rollback",
+    "scope":  [
+                  "xtask/Cargo.toml",
+                  "xtask/src/update_image.rs",
+                  "xtask/src/deploy_native.rs",
+                  "xtask/src/local_subject.rs",
+                  "xtask/src/replay.rs",
+                  "docs/limo-cad-runtime.md"
+              ],
+    "pr":  "PR 1: xtask update-only rollback rotation",
+    "media_note":  "The original walkthrough predates rollback manifest validation. See the draft verification notes for the current Windows checks.",
+    "media":  {
+                  "gif":  "updater-rollback-walkthrough.gif",
+                  "stills":  [
+                                 "01-preflight-and-promotion.png",
+                                 "02-live-rotation-receipt.png",
+                                 "03-test-matrix.png"
+                             ],
+                  "video":  "updater-rollback-walkthrough.mp4"
+              },
+    "base":  "main"
+}

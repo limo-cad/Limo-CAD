@@ -42,8 +42,8 @@ local files. Repository visibility is a separate maintainer decision.
 - Keep grouped work draft until its checks and evidence meet
   [the review policy](pr-lifecycle.md). Do not weaken a gate or claim that a
   narrow probe establishes full-suite or native UI coverage.
-- Reuse compatible build lanes. Before cleanup, verify ownership, remote source
-  custody, merge settlement and active consumers. Preserve unrelated work, models,
+- Reuse compatible Cargo target directories. Before cleanup, check ownership,
+  merge status and active users. Preserve unrelated work, models,
   recovery data and current runtimes; remove only identified disposable output.
 - Let [PR concurrency](../ci-performance.md#fresh-pushes-to-an-open-pr) cancel
   superseded checks automatically. Before cancelling a run manually, inspect its
@@ -55,8 +55,8 @@ private configuration paths and developer home paths in tracked text, plus local
 accounts in identity fields and task-list CSV columns. Retained qualification and
 startup evidence must use placeholders for absolute local drive roots. Portable
 source-code fixtures and documented SDK examples remain valid. It also checks shared guidance
-for internal coordination context. This is a focused regression guard, not a
-general credential scanner.
+for private startup instructions and session identifiers. Use a separate scanner
+for credentials.
 [Workflow contract tests](../../xtask/src/workflow_contracts.rs) check immutable
 actions, checkout credentials and publication gates. GitHub access controls and
 secret scanning remain separate administrator-managed controls.
