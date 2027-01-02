@@ -17,10 +17,11 @@ Continue editing existing history; agents do not need a parallel presentation co
    for changes and re-read topology IDs after recomputation.
 4. Use `upsert_named_view`, `rename_named_view`, `delete_named_view`,
    `recall_named_view`, and `clear_named_view` in `document/appearance`.
-   Attached `cad_interface` `inspect` returns `view_state`: copy its `camera`,
-   `visible_body_ids`, and `part_offsets` plus a chosen `name` into upsert.
-   Do not pass the extra inspection fields. A null camera means no modeling
-   viewport is available; headless clients supply camera coordinates directly.
+   From the attached `cad_interface` inspection's `view_state`, copy `camera`,
+   `visible_body_ids`, `part_offsets` and any supported `occurrence_offsets`
+   into upsert. Add a `name` and omit other inspection fields. A null camera
+   means no modeling viewport is available. Headless clients supply camera
+   coordinates and visible body IDs directly.
 5. Save via desktop `cad_interface` with `action: file`, `command: save`, and
    an absolute `.limo` `path` (set `overwrite: true` only to replace that file),
    or retain the exact headless `cad_project_model` string and restore with

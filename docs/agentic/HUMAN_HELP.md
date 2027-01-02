@@ -1,7 +1,7 @@
 ---
 title: How humans find help today
 status: draft
-updated: 2026-09-20
+updated: 2026-12-27
 ---
 
 # How humans find help today
@@ -37,10 +37,28 @@ humans use the same recipe ids from page frontmatter (`related_recipes`).
 As of 2026-09-20, `limo-cad-mcp` advertises `prompts` and ships one template:
 **`help_search`** (optional argument `query` / alias `context`). It steers
 agents to form a contextual query and call `cad_help` (`search` → `get` 1–2
-ids; optional `resources/read` for the full OKF page). Design-flow prompts
-(validate-before-show, research-before-commit) remain **knowledge pages +
-agent skills** for now — deferred as separate MCP prompts. Doctrine lives in
-the knowledge corpus (e.g. agent MCP workflow concepts).
+ids; optional `resources/read` for the full OKF page). Read
+`concepts.validate-before-show` and `concepts.research-before-commit`
+through the same Help interface.
+
+## Export the Limo CAD usage skill
+
+For help inside a connected client, call `cad_help` with
+`{"action":"get","id":"concepts.agent-mcp-workflow"}`. For clients that read
+standalone skills, [preview or install the bundled skill](../INSTALL.md#optional-limo-cad-skill)
+directly from the application. For a portable review copy of the
+[same workflow](../../knowledge/concepts/agent-mcp-workflow.md) from a source
+checkout, choose an existing output directory outside the repository.
+
+```sh
+cargo run --locked -p limo-cad-help -- export-skill ../review
+```
+
+This example creates `../review/limo-cad/SKILL.md` and refuses to replace an
+existing `limo-cad` directory. The file contains the Help description and full
+article in UTF-8. It works without a checkout. The export leaves the installed
+application, client settings and MCP connections unchanged. Use the installed
+tool schemas to check which operations are available.
 
 ## Rebuild reminder
 

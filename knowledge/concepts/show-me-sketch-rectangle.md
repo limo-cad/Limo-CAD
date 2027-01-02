@@ -3,13 +3,13 @@ type: Concept
 title: Rectangle
 description: Compare corner and center placement of two 16 × 8 mm layout rectangles.
 status: stable
-updated: 2026-10-23
+updated: 2026-12-27
 topics: show-me, sketch, sketch_rectangle
 keywords: sketch rectangle, show-me-sketch-draw
 related_recipes: show-me-sketch-draw
 ---
 
-1. Use 2-Point Rectangle in the bracket's open layout area.
+1. Choose 2-Point Rectangle in the open area. Check the first corner before entering the size. Grid snap can move it.
 
 2. Click (12,12), then point toward (28,20). Enter width 16 and height 8.
 

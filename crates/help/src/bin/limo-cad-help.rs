@@ -1,10 +1,28 @@
-//! Optional CI helper: `limo-cad-help check`
+//! Offline Help checks, lookup and portable workflow export.
+use limo_cad_help::skill::export as export_skill;
 use std::env;
+use std::path::Path;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     match args.next().as_deref() {
+        Some("export-skill") => {
+            let (Some(parent), None) = (args.next(), args.next()) else {
+                eprintln!("usage: limo-cad-help export-skill <existing-directory>");
+                return ExitCode::FAILURE;
+            };
+            match export_skill(Path::new(&parent)) {
+                Ok(path) => {
+                    println!("{}", path.display());
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("{error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
         Some("check") => match limo_cad_help::check_corpus() {
             Ok(n) => {
                 println!("limo-cad-help check OK ({n} pages)");
@@ -50,8 +68,55 @@ fn main() -> ExitCode {
             }
         }
         _ => {
-            eprintln!("usage: limo-cad-help <check|search|get> ...");
+            eprintln!("usage: limo-cad-help <check|search|get|export-skill> ...");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use limo_cad_help::skill::WORKFLOW;
+    use std::fs;
+
+    #[test]
+    fn export_preserves_the_complete_help_page_and_refuses_existing_packages() {
+        let parent = env::temp_dir().join(format!("limo-help-{}", std::process::id()));
+        fs::create_dir(&parent).unwrap();
+        let path = export_skill(&parent).unwrap();
+        assert_eq!(path, parent.join("limo-cad/SKILL.md"));
+        let output = fs::read_to_string(&path).unwrap();
+        let (header, body) = output.split_once("\n---\n\n").unwrap();
+        let description = header
+            .strip_prefix("---\nname: limo-cad\ndescription: ")
+            .unwrap();
+        let store = limo_cad_help::HelpStore::bundled();
+        let source = store.catalog().get(WORKFLOW).unwrap();
+        assert_eq!(
+            serde_json::from_str::<String>(description).unwrap(),
+            source.description
+        );
+        assert_eq!(body.trim_end(), source.body);
+        for target in body.split("](").skip(1) {
+            assert!(
+                target.starts_with("https://") || target.starts_with('#'),
+                "The standalone workflow cannot resolve repository-relative links"
+            );
+        }
+        for example in body.split('`').skip(1).step_by(2) {
+            if example.starts_with("concepts.") {
+                store.get(example).unwrap();
+            } else if example.starts_with('{') {
+                serde_json::from_str::<serde_json::Value>(example).unwrap();
+            }
+        }
+
+        fs::write(&path, "local changes").unwrap();
+        assert!(export_skill(&parent).is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), "local changes");
+        fs::remove_file(&path).unwrap();
+        fs::remove_dir(path.parent().unwrap()).unwrap();
+        fs::remove_dir(parent).unwrap();
     }
 }

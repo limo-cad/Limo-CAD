@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 pub mod lessons;
+pub mod skill;
 
 /// Default search hit count.
 pub const SEARCH_DEFAULT_LIMIT: usize = 5;
@@ -781,6 +782,19 @@ mod tests {
             "agent doctrine should be searchable, got {:?}",
             hits.iter().map(|h| &h.id).collect::<Vec<_>>()
         );
+    }
+
+    #[test]
+    fn sketch_precision_queries_find_the_mcp_workflow_in_the_first_three_hits() {
+        let store = HelpStore::bundled();
+        for query in ["sketch set grid snap", "solid box", "sketch_add_circle"] {
+            let hits = store.search(query, Some(3));
+            assert!(
+                hits.iter()
+                    .any(|hit| hit.id == "concepts.agent-mcp-workflow"),
+                "missing precision guidance for {query:?}: {hits:?}"
+            );
+        }
     }
 
     #[test]

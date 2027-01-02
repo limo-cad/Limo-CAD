@@ -1,170 +1,156 @@
 ---
 type: Concept
-title: MCP workflow — help, focus, inspect, edit, sessions
-description: Preferred cad_help loop, soft focus, inspect between writes, topology ids, solid_edit_*, mm units, headless vs attach.
+title: Limo CAD MCP workflow
+description: Use Limo CAD through MCP to build or edit parts, check sketch precision and assembly fit, capture native views, or verify projects and exports.
 status: draft
-updated: 2026-09-20
-topics: mcp, workflow, modeling, sessions
-keywords: cad_help, solid_scene, cad_list_all_tools, solid_edit, topology id, headless, cad_attach, mm, geometry naming, body name
+updated: 2026-12-27
+topics: mcp, workflow, modeling, sessions, sketch, grid snap, circle
+keywords: cad_help, solid_scene, cad_list_all_tools, solid_edit, topology id, headless, cad_attach, unit systems, mm, geometry naming, body name, sketch_set_grid_snap, solid_box, solid box, sketch_add_circle, capture
 related_recipes: fillet-basics, mounting-plate, angle-bracket
 ---
 
-# MCP workflow — help, focus, inspect, edit, sessions
+# Limo CAD MCP workflow
 
-Humans and MCP share one OKF help corpus (`cad_help` + `limo-cad://knowledge/…`
-resources = same embeds). Soft focus steers the advertised tool list; every
-tool stays callable.
+Identify the document before editing. Inspect the result of each change before
+building on it. Keep the editable `.limo` project and its feature history.
+If the CAD tools are unavailable, explain what still needs to run in Limo CAD.
 
-## Help first
+## Check sketch placement as well as size
 
-| Step | Tool |
-|------|------|
-| Discover | `cad_help` `search` (default 5 / max 10 hits, ~280-char snippets) |
-| Open | `cad_help` `get` with a returned **id** |
-| Full page | `resources/read` on the selected `limo-cad://knowledge/...` URI |
-| Browse labels | `cad_help` `topics` (page size 50; alpha labels, not a curated map) |
-| Curated browse map | [index](../index.md) + [machine-design taxonomy](../machine-design/taxonomy.md) (seeded vs planned ids) |
+A circle can have the right diameter and the wrong center. A rectangle can
+have the right width and height and start at the wrong corner. When a point
+jumps to a grid intersection or two picks land together, check Snap in the
+active sketch. Hiding the grid leaves snapping unchanged. For exact coordinates,
+turn Snap off and verify the resulting points. Restore the previous setting
+before finishing the sketch because it also affects future sketches.
 
-Caps locked 2026-09-19. Sharper queries beat dumping pages. Preferred order:
-`search` → `get` → optional `resources/read` → datasheets → web. For “what
-exists?”, prefer **taxonomy** / **index** over paging `topics`. Standards
-URLs in pages are citations.
+For example, in an XY sketch in mm, a center at (1.37, 0) and a rim point at
+(2.97, 0) should give a radius of 1.60. A center at (0, 0) and radius 2.97
+indicate that the first point moved. A diameter lock alone cannot fix that.
+For guided practice open `concepts.show-me-sketch-circle` or
+`concepts.show-me-sketch-rectangle` in Help.
 
-## Soft focus
+## Choose the document and find tools
 
-Default disclosure is **dynamic**: spine ∪ active ∪ soft packs (TTL / LRU).
-Out-of-focus tools stay **callable**. Hard errors are missing ids, unfinished
-sketches, or kernel failure — soft focus is guidance.
+- A fresh `--headless` worker owns an independent document. A visible desktop's
+  stdio connection targets its visible document once ready. Check
+  `cad_session_status` and `cad_document` before writing. Preserve existing work,
+  including an unfinished sketch. Use a separate blank document for experiments
+  and replay.
+- For an existing desktop, use `cad_list_sessions` and `cad_attach` with the
+  intended session ID. Where supported, `{"scope":"live"}` lists current
+  windows. Launching a desktop already binds it. Confirm the active window,
+  document and session after tab changes, file opens, Undo or Redo. Stop if
+  the owner is ambiguous. Leave session files to the desktop.
+- Use `cad_interface` with `{"action":"inspect"}` for live controls and build
+  identity. Record the revision and `build_pair.status` for reports. Only
+  `matched` establishes a clean pair.
+- Search local guidance with `cad_help`, for example
+  `{"action":"search","query":"grid snap"}`. Open a result by ID with
+  `{"action":"get","id":"concepts.agent-mcp-workflow"}`. For a truncated
+  article, read the matching `limo-cad://knowledge/` resource.
+- Soft focus narrows the advertised tools. Out-of-focus tools remain callable.
+  Check `cad_list_all_tools` for the installed schemas. Use `query` for search
+  and `name` for exact lookup when supported, or `{}` for the full catalog.
+  `cad_list_focus_areas` and `cad_set_focus` adjust disclosure. Call the named
+  tool or use `cad_interface` with `action` set to `execute` and the discovered
+  `group`, `operation` and `arguments`.
 
-| Mode | Behavior |
-|------|----------|
-| `dynamic` (default) | Narrow advertised list for the phase |
-| `full_static` | Advertise everything (clients that need it) |
+## Build and inspect
 
-| Pack | Phase |
-|------|--------|
-| `document` | Name, project load/export, session metadata |
-| `sketch` | Sketch create / constraints / dimensions |
-| `solid` | Extrude, revolve, sweep, loft, rib |
-| `modify` | Fillet, chamfer, hole |
-| `body_ops` | Shell, patterns, combine, split, STEP import |
-| `datums` | Construction planes / datum features |
-| `history` | Rollback, delete, reorder |
-| `inspect` | Read-only solid/sketch catalogs |
-| `print` | 3MF/STL/STEP export, materials |
-| `cam` | Tool library, toolpaths, post, sim |
-| `assembly` | Components, joints, interference |
+1. Confirm the source revision, units (default mm), axes, origin and sketch
+   plane. Convert vendor dimensions once. Name sketches and use driving
+   dimensions for values that will change. Reference dimensions report results.
+2. After `sketch_begin`, read `sketch_active` and record `grid_snap`. For
+   exact input call `sketch_set_grid_snap` with `{"enabled":false}` while the
+   sketch is active. Check the returned setting. `ctrl_held` can still allow
+   grid rounding. A rejected toggle outside a sketch can change the preference,
+   so check the next sketch before drawing.
+3. For the circle above, call `sketch_add_circle` with
+   `{"mode":"center_diameter","p1":{"x":1.37,"y":0},"p2":{"x":2.97,"y":0}}`.
+   Check the entities in `sketch_active`, including the center and radius.
+   Restore any temporary snap change while still editing. Use `sketch_finish`
+   before creating a solid.
+4. Inspect `solid_scene` and `cad_document` between edits. Check feature errors,
+   body membership and measured bounds. For `solid_box`, compare the minimum
+   corner and extents against the request. If it fails to find the rectangle
+   corner, check `sketch_active` before retrying or saving. Resolve any partial
+   work you created first. An explicit rectangle with Snap off followed by an
+   extrude lets you check placement before making the solid.
+5. Use returned body, face and edge IDs from the same body. Re-read topology IDs
+   after a rebuild or Boolean. Read definitions before and after `solid_edit_*`
+   operations such as `solid_edit_extrude` or `solid_edit_fillet`. For desktop
+   Undo or Redo inspect `state.history` and use `cad_interface` with
+   `{"action":"history","command":"undo"}` or the corresponding `redo`.
 
-Golden path: `cad_list_focus_areas` → `cad_set_focus` for the phase → mutate.
-When planning or the short list looks thin, call **`cad_list_all_tools`**
-(schemas + focus tags).
+## Resolve incomplete operations
 
-## Inspect → mutate → inspect
+- Check transport errors, MCP `isError` and the action's own status. For live
+  UI actions require `status` of `applied`, then check the effect. For a custom
+  stdio client, continuously drain piped stderr separately from protocol output.
+  Keep a bounded diagnostic tail and record elapsed time per call.
+- Attached modeling normally submits and waits for application. For a pending
+  `cad_route` request, poll with `action` set to `status` and the original ticket.
+  A `batch` of supported operations can stop after applying earlier edits.
+  Check each receipt. On an unresolved timeout, report the last confirmed
+  change and keep the ticket for reconciliation.
+- After a timeout or blocked read, inspect ownership, pending work and the
+  latest receipt. An active sketch can be newer than the completed model.
+  Once the completed snapshot is published, use `cad_refresh` if stale and
+  retry the read. Never repeat an uncertain edit or an entire partial batch.
 
-| Tool | Between writes |
-|------|----------------|
-| `solid_scene` | Bodies, Body/Face/Edge ids, meshes, feature errors |
-| Document / sketch status | Sketch state, focus, expected features |
-| `assembly_interference_check` | Multi-body overlap at solved poses |
+## Review geometry and views
 
-Preferred loop: note blank vs existing doc → write → `solid_scene` → read
-feature fields → keep ids for the next op → next write. Pair visual claims with
-[validate before show](validate-before-show.md); mesh export claims with
-[adversarial mesh audit](adversarial-mesh-audit.md).
+- Check solved occurrence membership and poses. With `assembly_interference_check`,
+  an empty selection checks visible occurrences. Verify the intended pairs and
+  clearance threshold. Review overlap, contact and small positive gaps separately
+  against mating intent and tolerances. Model checks alone cannot prove physical fit.
+- Read `project_visibility` first. `construction_set_visibility` with only
+  `{"visible":false}` hides all retained sketches and datum planes. Use selectors
+  for a subset and restore prior visibility after a temporary change.
+- Read `named_views` before `upsert_named_view`. Reusing a name replaces
+  the entire saved view. For a **new name**, copy `camera`, `visible_body_ids`,
+  `part_offsets` and any supported `occurrence_offsets` and `copy_selections`
+  from the live inspection's `view_state`. Add `name` and omit inspection-only
+  fields. If the camera is null, return to the modeling viewport. In headless
+  mode supply the visible IDs and a camera with `position`, `target` and `up`.
+- To **update an existing view**, start with its exact entry in `named_views`
+  and keep the fields accepted by the running tool. For a camera-only update,
+  replace only `camera`. Preserve the name, visibility, offsets, `print_layout`,
+  the full `print_bed` and `copy_selections` where supported. If a saved
+  setting cannot be preserved, stop before overwriting the view. Read
+  `named_views` again to verify the changes and unchanged settings. Use
+  `recall_named_view` to check the result. Display offsets leave solids unchanged.
+- For a native image use `cad_interface` with `action` set to `capture` and a
+  fresh absolute PNG `path` in an existing directory on the CAD host. Opt into
+  `overwrite` only for intended replacements. Check the applied receipt's
+  `value.path`, dimensions and `source` (`bevy_window`), then inspect the new
+  image. Include a section through critical interfaces. See `concepts.validate-before-show`.
 
-## Topology ids
+## Verify the handoff
 
-Pass **Body / Face / Edge ids** from inspect into fillet, chamfer, hole, and
-body ops. Copy ids from the payload; keep face/edge ids on the same body.
-After rebuilds, Booleans, or `solid_edit_*`, re-read ids before the next
-topology consume.
-
-## Edit with `solid_edit_*`
-
-When a dimension or edge set needs a change, edit the feature in place.
-
-| Intent | Prefer |
-|--------|--------|
-| Extrude depth | `solid_edit_extrude` |
-| Fillet / chamfer set or radius | `solid_edit_fillet` / `solid_edit_chamfer` |
-| Hole size / points / role | `solid_edit_hole` + definitions |
-| Revolve / sweep / loft / rib / shell | matching `solid_edit_*` |
-
-Read `solid_*_definitions` before and after. Use a blank document when the
-feature type itself is wrong and needs a different construction path.
-
-## Units and drivers
-
-- Default project units: **mm** (document/recipe may say otherwise).
-- Include units in the plan (“extrude 12 mm”). Convert inch vendor data once in
-  a VERIFY table ([research before commit](research-before-commit.md)).
-- Prefer named **driving** dimensions editable via `solid_edit_*`. Treat
-  driven/reference dims as readbacks.
-- Keep expression trees shallow; re-inspect after changing a driver.
-
-## Headless vs attach
-
-| Goal | Mode |
-|------|------|
-| Goldens, coupons, recipes, CI | **Headless** |
-| Drive the user's open window | **Attach** after `cad_list_sessions` |
-| Pull latest UI export into MCP | `cad_refresh` while attached |
-| End live binding | `cad_detach` |
-
-Snapshot bridge (`LIMO_CAD_SESSION_DIR`): UUID v4 session ids; desktop publishes
-`<uuid>/{model.json,…}`; attach needs valid `model.json`; refresh is explicit;
-MCP edits stay in memory (session files are read-side). Other session
-strategies remain available as the product evolves.
-
-## Drive the design through MCP
-
-The saved `.limo` project is the working design. Use typed MCP operations
-for construction, feature edits, review configurations, verification and saving
-from start to finish. Continue editing the current feature history; ordinary
-design iteration does not require a parallel presentation script or a blank
-document rebuild.
-
-Use `cad_interface` `execute` with the discovered group and operation, or
-individual modeling tools. Attached execution submits and waits for application
-internally. Inspect between writes and re-read topology after feature edits.
-
-Save one review configuration with `upsert_named_view`; use
-`rename_named_view`, `delete_named_view`, `recall_named_view`, and
-`clear_named_view` in `document/appearance`. Attached `cad_interface`
-`inspect` returns `view_state`: copy its camera, visible body IDs and
-part offsets plus a name into `upsert_named_view`. A null camera means the
-modeling viewport is unavailable; headless clients supply a camera directly.
-Display offsets do not move native solids. View metadata edits clear the active
-configuration, and clear preserves visibility.
-
-Save via desktop `cad_interface` with `action: file`, `command: save`, and
-an absolute `.limo` `path` (explicit `overwrite: true` to replace a file), or retain
-the headless `cad_project_model` string and restore it with
-`cad_load_project_model`. Inspect the restored model before handoff.
-
-Use desktop `cad_interface` `action: history` with `command: undo` or `redo`
-for document history, and inspect `state.history` for availability. Check live
-UI replies for `status: applied` before treating an action as complete.
-
-Recipes and JSONC scripts remain optional for explicitly requested teaching or
-replay on a deliberately blank document. They are not the source of truth for
-an interactively edited design. See [agent workflow](../../docs/agentic/jsonc-workflow.md)
-and [optional recipe versioning](design-version-scripts.md).
-
-## Export format (AM)
-
-Prefer **3MF** for print packages when available; STL as fallback. Keep
-`.limo` for history and STEP for CAD interchange. Preflight and slicer
-evidence: [export and print](export-print.md).
-
-## Fits and clearances (quick pointer)
-
-Role-based clearances and fit coupons beat a single global XY offset — see
-[fits & clearances](../machine-design/concepts/fits-clearances.md) and
-[fit coupons map](../machine-design/concepts/fit-coupons-recipes-map.md).
-
-Related: [MCP harness](mcp-harness.md), [research before commit](research-before-commit.md),
-[validate before show](validate-before-show.md),
-[design VERSION / JSONC scripts](design-version-scripts.md),
-[geometry naming](geometry-naming.md),
-[STEERABLE_MCP](../../docs/agentic/STEERABLE_MCP.md).
+- Save with desktop `cad_interface` using `action` set to `file`, `command` set
+  to `save` and an absolute `.limo` path. Reopen independently and verify history,
+  geometry, named views and drawing scope. For a headless model round trip,
+  pass the exact `cad_project_model` string as `model_json` to
+  `cad_load_project_model` in a separate document. Decode the transport envelope
+  once. A model string alone is not a complete project archive.
+- For requested replay, use `cad_interface` action `export_script` and check
+  fidelity and staleness. A `cad_script` call trace is a debugging record.
+  Run the version 1 `.limo.jsonc` with action `script` in a blank document.
+  Supply real embedded data or resolvable inputs. Check the executed assertions,
+  warnings and final geometry. A successful run with no checks verifies only
+  execution.
+- For STEP, compare the planned body and instance list with the export selection.
+  `solid_export_step` needs solved `occurrences` for placed copies. Reimport into a
+  fresh document and check bounds and critical features. A compound can combine
+  many bodies, and matching outer bounds can hide an omitted internal part.
+  For print packages prefer 3MF when supported. See `concepts.export-print`
+  and `concepts.adversarial-mesh-audit`.
+- To leave a window open, end the binding with `cad_detach`. On a desktop
+  connection, select a target again before modeling.
+- To close an owned desktop when authorized, stay attached and use
+  `cad_interface` with `{"action":"window","mode":"close"}`. The window action
+  takes `mode`. Reserve `command` for actions such as file operations. Honor save
+  prompts and verify exit of that specific process. An applied close receipt
+  only acknowledges the request. Never shut down windows by process name.

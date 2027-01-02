@@ -303,13 +303,14 @@ Use `cad_interface` `execute` in `document/appearance` for `named_views`,
 callable. Prefer per-view operations over replacing the entire list with
 `set_named_views`. Invalid configurations or names reject atomically.
 
-`upsert_named_view` accepts `{name, camera: {position, target, up},
-visible_body_ids, part_offsets?: [{body_id, translation}]}`.
+`upsert_named_view` requires `name`, `camera` (with `position`, `target`, `up`)
+and `visible_body_ids`. Use `part_offsets` for body translations and
+`occurrence_offsets` for individual instances of a repeated component.
 `rename_named_view` accepts `{name, new_name}`; delete and recall accept `{name}`.
 Attached `cad_interface` `inspect` returns `view_state` with current camera,
-visibility and offsets. Copy those three fields plus a name into upsert.
-Camera is null when no modeling viewport is available; supply explicit camera
-coordinates headlessly. Do not pass the extra inspection fields to upsert.
+visibility and offsets. Copy these fields plus a name into upsert.
+The camera is null when no modeling viewport is available. Supply explicit
+camera coordinates headlessly. Omit extra inspection fields such as `mode`.
 
 Saved views live in the project and survive save/load. Offsets affect display
 only. Metadata edits clear the active configuration; recall to display it again.

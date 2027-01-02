@@ -1,5 +1,12 @@
 # Limo CAD knowledge update log
 
+## 2026-12-27
+
+- Updated the MCP workflow for document selection, sketch precision, live
+  receipts and export checks. The Help command can export the same article
+  as a standalone usage skill. Added placement checks to the circle and
+  rectangle lessons in all four languages.
+
 ## 2026-10-07
 
 - Challenged the session audit directly: separated artifact permissions from
