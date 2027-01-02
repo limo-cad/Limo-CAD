@@ -117,6 +117,7 @@ on:
       - 'scripts/*linux*'
       - 'xtask/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     paths:
       - 'desktop/**'
       - 'crates/**'
@@ -146,9 +147,7 @@ permissions:
 
 concurrency:
   group: native-host-tests-${{ github.workflow }}-${{ github.ref }}${{ inputs.ime-probe-only && (inputs.ime-probe-macos && '-ime-probe-macos' || '-ime-probe') || inputs.ime-native-macos && '-ime-native-macos' || inputs.input-family == 'windows-ime' && '-windows-ime' || inputs.input-family == 'windows-print' && '-windows-print' || inputs.input-family == 'switching' && '-switching' || inputs.linux-only && format('-linux-only-{0}', inputs.input-family || 'all') || '' }}
-  # Let the current SDK owner finish qualification and save its checked cache.
-  # New revisions replace the pending run, then perform their own full checks.
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -300,7 +299,9 @@ jobs:
 
   native-host-tests:
     name: ${{ inputs.desktop-input && format('Ubuntu desktop shell and native host ({0})', matrix.family) || 'Ubuntu desktop shell and native host' }}
-    if: ${{ !inputs.ime-probe-only && !inputs.ime-native-macos && inputs.input-family != 'windows-ime' && inputs.input-family != 'windows-print' && inputs.input-family != 'switching' }}
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      !inputs.ime-probe-only && !inputs.ime-native-macos && inputs.input-family != 'windows-ime' && inputs.input-family != 'windows-print' && inputs.input-family != 'switching'
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     env:
@@ -617,7 +618,9 @@ jobs:
 
   macos-native-host-tests:
     name: macOS native Bevy host
-    if: ${{ !inputs.ime-probe-only && (!inputs.linux-only || inputs.ime-native-macos) && inputs.input-family != 'windows-ime' && inputs.input-family != 'windows-print' && inputs.input-family != 'switching' }}
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      !inputs.ime-probe-only && (!inputs.linux-only || inputs.ime-native-macos) && inputs.input-family != 'windows-ime' && inputs.input-family != 'windows-print' && inputs.input-family != 'switching'
     runs-on: macos-15
     timeout-minutes: 120
     steps:
@@ -697,7 +700,9 @@ jobs:
 
   windows-native-host-tests:
     name: Windows native Bevy host
-    if: ${{ !inputs.ime-probe-only && !inputs.linux-only && !inputs.ime-native-macos && inputs.input-family != 'windows-ime' && inputs.input-family != 'switching' }}
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      !inputs.ime-probe-only && !inputs.linux-only && !inputs.ime-native-macos && inputs.input-family != 'windows-ime' && inputs.input-family != 'switching'
     runs-on: windows-2025
     timeout-minutes: 150
     steps:
