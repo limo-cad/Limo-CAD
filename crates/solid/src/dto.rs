@@ -618,6 +618,10 @@ fn default_drill_point_angle() -> f64 {
 pub struct EditHoleRequest {
     pub feature_id: FeatureId,
     pub hole: HoleRequest,
+    /// Use the original feature's support frame, including its in-plane
+    /// axes. Omitted requests retain the existing face-pick semantics.
+    #[serde(default)]
+    pub keep_saved_plane: bool,
 }
 
 /// Create a male screw thread on an existing cylindrical solid face.

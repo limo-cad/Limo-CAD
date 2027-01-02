@@ -120,9 +120,11 @@ fn modifier_draft_uses_shared_inheritance_and_unit_inputs_without_changing_ident
         state.errors.is_empty(),
         "Correcting shape must clear the current zone validation error"
     );
-    let (op, args) = write(&state, &super::super::Command::Inherit, UnitSystem::Mm).unwrap();
-    assert_eq!(op, "print_modifier_reset");
-    assert_eq!(args, json!({"id":zone(7).id}));
+    inherit(&mut state);
+    let (op, args) = write(&state, &super::super::Command::Apply, UnitSystem::Mm).unwrap();
+    assert_eq!(op, "print_modifier_update");
+    assert_eq!(args["modifier"]["id"], zone(7).id);
+    assert!(args["modifier"]["settings"]["wall_count"].is_null());
     let mut world = World::new();
     state.visible = true;
     world.insert_resource(state);

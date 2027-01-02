@@ -1,0 +1,13 @@
+{
+  "kind":"Windows walkthrough from combined development builds",
+  "source_snapshot":"fcecabf1c868d3357310792f5125f50eb7678a7e",
+  "scope":"The original PNGs document the interaction. Replay on this layer to verify integration. Later controls can be visible.",
+  "gif":"walkthrough.gif",
+  "video":"walkthrough.mp4",
+  "frames":[
+    {"still":"01.png","caption":"Edit the body translation","source":"stage-1797490865-35152-Seated/editor.png","seconds":4,"git_blob":"04e83122bbb08c58f4d55ed0fa9ae07d322087a5"},
+    {"still":"02.png","caption":"Distinguish edge contact from a seat","source":"stage-1797490865-35152-Seated/edge.png","seconds":4,"git_blob":"d621e5d146907066b5b2b7d04d2cb608d9a7c885"},
+    {"still":"03.png","caption":"Check the horizontal contact patch","source":"stage-1797490865-35152-Seated/contact.png","seconds":4,"git_blob":"5683dd4052b974de0741d652b6627ea37f331aa0"},
+    {"still":"04.png","caption":"Inspect the outline on ShortRail","source":"stage-1797493780-29448-ShortRail/outline.png","seconds":4,"git_blob":"187320325961fac645c56304985a2a65f8bea10b"}
+  ]
+}

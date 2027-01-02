@@ -269,6 +269,12 @@ impl DocumentWorkspace {
         Ok(receipt)
     }
 
+    pub(super) fn same_file(&self, owner: &DocumentContext, file_epoch: u64) -> bool {
+        self.tabs
+            .iter()
+            .any(|tab| &tab.owner == owner && tab.file_epoch == file_epoch)
+    }
+
     pub(crate) fn summaries(
         &self,
         bridge: &SessionBridgeState,

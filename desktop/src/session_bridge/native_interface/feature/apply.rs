@@ -38,6 +38,15 @@ pub(super) fn begin(
     if editor.form.is_busy() {
         return Err("The feature is still applying".into());
     }
+    if editor.trial_views() == Some(trial::View::Original) {
+        return Err("Show the trial solid or hide the comparison before applying".into());
+    }
+    if editor.comparing() {
+        with_receipt(bridge, engine, owner, |receipt| {
+            check_revision(editor, &receipt)?;
+            trial::resume(world, editor)
+        })?;
+    }
     if let Some(placement) = editor.hole_placement {
         placement.validate(world, &editor.snapshot)?;
     }

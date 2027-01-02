@@ -32,12 +32,15 @@ struct PanelWidgets {
     header_icon: Option<Entity>,
     body: Option<Entity>,
     footer: Option<Entity>,
-    controls: HashMap<String, (Entity, FeatureCommand)>,
+    controls: HashMap<String, (Entity, NativeCommand)>,
+    prior_scroll: Option<f32>,
     labels: HashMap<String, Entity>,
     area: Area,
+    left: bool,
     scroll: f32,
     max_scroll: f32,
     focus_signature: Option<String>,
+    last_focus: Option<limo_cad_interface::ControlKey>,
     decorations: HashMap<String, Entity>,
 }
 
@@ -54,11 +57,67 @@ fn node(x: f32, y: f32, width: f32, height: f32) -> Node {
     }
 }
 
-pub(crate) fn scroll_by(world: &mut World, delta: f32) -> Result<(), String> {
+pub(crate) fn covers_browser(world: &World) -> bool {
+    world
+        .get_resource::<PanelWidgets>()
+        .is_some_and(|s| s.left && s.root.is_some())
+}
+
+pub(super) fn switch_side(world: &mut World) -> Result<(), String> {
     let mut state = world
         .get_resource_mut::<PanelWidgets>()
         .ok_or("The feature panel is not rendered")?;
-    state.scroll = (state.scroll + delta).clamp(0., state.max_scroll);
+    state.left = !state.left;
+    Ok(())
+}
+
+// These bounds are relative to the clipped field list. Exclude floating
+// canvas editors and the stationary Apply and Cancel buttons.
+fn field_span(world: &World, state: &PanelWidgets, e: Entity) -> Option<(f32, f32)> {
+    if world.get::<ChildOf>(e)?.parent() != state.body?
+        || !matches!(world.get::<InterfaceControl>(e)?.field, Field::Text { .. })
+    {
+        return None;
+    }
+    let Node {
+        top: Val::Px(top),
+        height: Val::Px(h),
+        ..
+    } = world.get::<Node>(e)?
+    else {
+        return None;
+    };
+    Some((*top, *top + *h))
+}
+
+pub(crate) fn scroll_by(world: &mut World, delta: f32) -> Result<(), String> {
+    let state = world
+        .get_resource::<PanelWidgets>()
+        .ok_or("The feature panel is not rendered")?;
+    let page = (state.scroll + delta).clamp(0., state.max_scroll);
+    let mut next = page;
+    // Finish the last partly revealed edit box on a page. Keep wheel
+    // scrolling continuous and stop at the original content bounds.
+    let Some(Node {
+        height: Val::Px(height),
+        ..
+    }) = state.body.and_then(|body| world.get::<Node>(body))
+    else {
+        return Err("The feature fields are not visible".into());
+    };
+    let height = *height;
+    for &(e, _) in state.controls.values() {
+        let Some((a, b)) = field_span(world, state, e) else {
+            continue;
+        };
+        let (a, b) = (a + state.scroll, b + state.scroll);
+        if delta > 0. && a < page + height && b + 4. > next + height {
+            next = (b + 4. - height).min(state.max_scroll);
+        } else if delta < 0. && a < page && b > page {
+            next = (a - 20.).max(0.);
+        }
+    }
+    world.resource_mut::<PanelWidgets>().scroll = next;
     Ok(())
 }
 
@@ -172,9 +231,39 @@ fn synchronize_owned(
             world.despawn(root);
         }
         *state = PanelWidgets::default();
+        // A history edit already has a profile. Leave the centre of the
+        // viewport clear on compact windows without moving the camera.
+        // An edge pick needs the full rim, including the far right edge.
+        // On a narrow viewport place this panel over the Browser first.
+        state.left = area.x < 820.
+            && panel.as_ref().is_some_and(|p| {
+                matches!(
+                    p.kind,
+                    super::SolidFormKind::Fillet | super::SolidFormKind::Chamfer
+                )
+            })
+            || area.x < 720.
+                && panel.as_ref().is_some_and(|p| {
+                    matches!(
+                        p.kind,
+                        super::SolidFormKind::Extrude
+                            | super::SolidFormKind::Hole
+                            | super::SolidFormKind::OffsetPlane
+                            | super::SolidFormKind::MoveCopy
+                    )
+                })
+                && world
+                    .get_resource::<super::NativeFeature>()
+                    .and_then(|s| s.editor.as_ref())
+                    .is_some_and(|e| e.form.is_feature_edit());
     }
     let Some(mut panel) = panel else {
         return Ok(());
+    };
+    let area = if state.left {
+        Area { x: 8., ..area }
+    } else {
+        area
     };
     translated::apply(world, &mut panel);
     if [area.x, area.y, area.width, area.height]
@@ -208,18 +297,98 @@ fn synchronize_owned(
         }
     };
     let width = area.width as f32;
-    let scrolling = content_height(&panel, width - 24.) > area.height as f32 - 84.;
+    let edit = world
+        .get_resource::<super::NativeFeature>()
+        .and_then(|s| s.editor.as_ref())
+        .filter(|e| e.id == panel.form_id && e.stage.is_some() && e.form.is_feature_edit());
+    let can_try = edit.is_some();
+    let views = edit.and_then(super::Editor::trial_views);
+
+    let end = edit.and_then(super::Editor::displayed_end);
+    let showing_strip = edit.and_then(super::Editor::displayed_strip);
+    let trial = edit
+        .and_then(super::Editor::trial_lines)
+        .map(<[String]>::to_vec);
+    if trial.is_some() && state.prior_scroll.is_none() {
+        state.prior_scroll = Some(state.scroll);
+        state.scroll = 0.;
+    } else if trial.is_none() {
+        if let Some(old) = state.prior_scroll.take() {
+            state.scroll = old;
+        }
+    }
+    let line_height = |s: &str| {
+        let cols = (((width - 48.) / 7.2).floor() as usize).max(8);
+        (s.lines()
+            .map(|l| l.chars().count().div_ceil(cols).max(1))
+            .sum::<usize>() as f32)
+            * 16.
+            + 6.
+    };
+    let plan = edit
+        .filter(|_| trial.is_none())
+        .and_then(super::Editor::planned_diameter);
+    // Keep the measured plan beside Try rebuild, even when the diameter
+    // field is several pages down. The trial readout takes its place.
+    let plan_height = if plan.is_some() { 36. } else { 0. };
+    let extra = trial.iter().flatten().map(|s| line_height(s)).sum::<f32>()
+        + if views.is_some() { 60. } else { 0. };
+    let scrolling =
+        extra + content_height(&panel, width - 24.) > area.height as f32 - 84. - plan_height;
     let inner = width - 24. - if scrolling { 24. } else { 0. };
-    let height = (area.height as f32).min(content_height(&panel, inner) + 84.);
+    let height =
+        (area.height as f32).min(content_height(&panel, inner) + extra + 84. + plan_height);
     #[cfg(feature = "experimental-ui-widgets")]
     let height = if interface_shell::dialogs::resized(world, state.root) {
         area.height as f32
     } else {
         height
     };
-    let body_height = height - 84.;
-    state.max_scroll = (content_height(&panel, inner) - body_height).max(0.);
+    let body_height = height - 84. - plan_height;
+    state.max_scroll = (content_height(&panel, inner) + extra - body_height).max(0.);
+    // When editing a saved translation, start at a whole group. Leave
+    // the locked object type above the scroll, not half a field below it.
+    if state.root.is_none() && can_try && panel.kind == super::SolidFormKind::MoveCopy {
+        use super::SolidField as F;
+        if panel
+            .presentation
+            .references
+            .get(&F::Bodies)
+            .is_some_and(|r| r.has_selection)
+            && compact_row(F::TranslationX, &panel).is_some()
+            && panel
+                .fields
+                .iter()
+                .any(|r| r.field == F::TranslationX && r.visible)
+        {
+            let y = height_before(&panel, inner, Some(F::TranslationX)) - 12.;
+            if y + 74. > body_height {
+                let bodies = height_before(&panel, inner, Some(F::Bodies)) - 12.;
+                state.scroll = if y + 74. - bodies <= body_height {
+                    bodies
+                } else {
+                    y - 4.
+                };
+            }
+        }
+    }
     state.scroll = state.scroll.min(state.max_scroll);
+    let focus = world
+        .get_resource::<NativeInterfaceHandle>()
+        .and_then(|h| h.focused_key());
+    if focus != state.last_focus {
+        state.last_focus = focus;
+        if let Some((top, bottom)) = state.controls.values().find_map(|(e, _)| {
+            (Some(limo_cad_interface::ControlKey(e.to_bits())) == focus)
+                .then(|| field_span(world, state, *e))?
+        }) {
+            if top < 0. {
+                state.scroll = (state.scroll + top - 20.).max(0.);
+            } else if bottom + 4. > body_height {
+                state.scroll = (state.scroll + bottom + 4. - body_height).min(state.max_scroll);
+            }
+        }
+    }
     let root = *state.root.get_or_insert_with(|| {
         world
             .spawn((
@@ -316,7 +485,7 @@ fn synchronize_owned(
         world.entity_mut(root).add_child(body);
         body
     });
-    let mut body_node = node(12., 40., width - 24., body_height);
+    let mut body_node = node(12., 40. + plan_height, width - 24., body_height);
     body_node.overflow = Overflow::clip();
     if world.get::<Node>(body) != Some(&body_node) {
         world.entity_mut(body).insert(body_node);
@@ -341,12 +510,161 @@ fn synchronize_owned(
         root,
         camera,
         &panel.title,
-        node(35., 8., width - 77., 24.),
+        node(
+            35.,
+            if can_try && panel.title.chars().count() > 17 {
+                2.
+            } else {
+                10.
+            },
+            width - if can_try { 197. } else { 77. },
+            28.,
+        ),
         theme,
         &assets,
         true,
     );
+    if can_try {
+        let name = trial.as_ref().map_or_else(
+            || "Try rebuild".to_string(),
+            |lines| format!("Hide trial · {}", lines.join(" · ")),
+        );
+        let mut control = InterfaceControl::button(panel.kind.group(), name);
+        control.disabled = panel.busy || (!panel.can_apply && trial.is_none());
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "try-rebuild",
+            root,
+            camera,
+            control,
+            node(width - 159., 6., 86., 28.),
+            FeatureCommand::Control {
+                form_id: panel.form_id,
+                action: FeatureControl::Trial,
+            },
+            theme,
+            &assets,
+        )?;
+    }
     let mut y = 12.;
+    if let Some((diameter, set)) = plan {
+        let bounds = node(12., 45., inner, 30.);
+        if set {
+            label(
+                world,
+                state,
+                &mut live_labels,
+                "plan-set",
+                root,
+                camera,
+                &format!("Ø{diameter} mm set · Try rebuild"),
+                bounds,
+                theme,
+                &assets,
+                true,
+            );
+        } else {
+            let mut control = InterfaceControl::button(
+                panel.kind.group(),
+                format!("Use Ø{diameter} mm from Measure"),
+            );
+            control.disabled = panel.busy;
+            widget(
+                world,
+                state,
+                &mut live_controls,
+                "use-hole-plan",
+                root,
+                camera,
+                control,
+                bounds,
+                FeatureCommand::Control {
+                    form_id: panel.form_id,
+                    action: FeatureControl::UseHolePlan,
+                },
+                theme,
+                &assets,
+            )?;
+        }
+    }
+    if let Some(which) = views {
+        use super::trial::View;
+        let col = (inner - 12.) * 0.5;
+        for (changed, name, key, x) in [
+            (false, "Original solid", "original-solid", 3.),
+            (true, "Trial solid", "trial-solid", col + 9.),
+        ] {
+            let mut control = InterfaceControl::button(panel.kind.group(), name);
+            control.disabled = panel.busy;
+            control.selected = Some(which == if changed { View::Trial } else { View::Original });
+            widget(
+                world,
+                state,
+                &mut live_controls,
+                key,
+                body,
+                camera,
+                control,
+                node(x, y - state.scroll, col, 28.),
+                FeatureCommand::Control {
+                    form_id: panel.form_id,
+                    action: FeatureControl::TrialView(changed),
+                },
+                theme,
+                &assets,
+            )?;
+        }
+        y += 34.;
+        let strip_readout = showing_strip.map(|width| {
+            format!(
+                "{} · Nearest side {} mm",
+                if which == View::Trial {
+                    "Trial"
+                } else {
+                    "Original"
+                },
+                super::trial_number(width)
+            )
+        });
+        let value = match which {
+            View::Input => "Compare in place. Your edit stays open.",
+            View::Original => "Original · Switch to trial for OK",
+            View::Trial => "Trial view · Hide trial to edit",
+        };
+        label(
+            world,
+            state,
+            &mut live_labels,
+            "trial-view",
+            body,
+            camera,
+            end.as_deref().or(strip_readout.as_deref()).unwrap_or(value),
+            node(0., y - state.scroll, inner, 22.),
+            theme,
+            &assets,
+            true,
+        );
+        y += 26.;
+    }
+    for (i, message) in trial.iter().flatten().enumerate() {
+        let h = line_height(message);
+        label(
+            world,
+            state,
+            &mut live_labels,
+            &format!("trial-{i}"),
+            body,
+            camera,
+            message,
+            node(0., y - state.scroll, inner, h),
+            theme,
+            &assets,
+            true,
+        );
+        y += h;
+    }
     if let Some(message) = panel.error.as_deref() {
         label(
             world,
@@ -733,7 +1051,7 @@ fn synchronize_owned(
             theme,
             &assets,
         )?;
-        y += 40.;
+        y += field_pitch(panel.kind);
         choice_options(
             world,
             state,
@@ -747,6 +1065,26 @@ fn synchronize_owned(
             theme,
             &assets,
         )?;
+        if let Some(lines) = location_lines(&panel, row.field) {
+            for (i, line) in lines.iter().enumerate() {
+                let h = location_height(line, inner);
+                label(
+                    world,
+                    state,
+                    &mut live_labels,
+                    &format!("hole-location-{i}"),
+                    body,
+                    camera,
+                    line,
+                    node(0., y - state.scroll, inner - 34., h),
+                    theme,
+                    &assets,
+                    i == 2,
+                );
+                y += h;
+            }
+            y += 4.;
+        }
         if let Some(error) = &row.error {
             label(
                 world,
@@ -854,13 +1192,52 @@ fn synchronize_owned(
         BackgroundColor(theme.header),
         BorderColor::all(theme.edge),
     ));
-    let apply_width =
-        footer_button_width(translated::caption(world, "apply").unwrap_or("OK"), width);
+    let can_move = matches!(
+        panel.kind,
+        super::SolidFormKind::Extrude
+            | super::SolidFormKind::Hole
+            | super::SolidFormKind::Fillet
+            | super::SolidFormKind::Chamfer
+            | super::SolidFormKind::OffsetPlane
+    ) && width >= 208.;
+    let button_space = if can_move { width - 40. } else { width };
+    let apply_width = footer_button_width(
+        translated::caption(world, "apply").unwrap_or("OK"),
+        button_space,
+    );
     let cancel_width = footer_button_width(
         translated::caption(world, "cancel").unwrap_or("Cancel"),
-        width,
+        button_space,
     );
     let apply_x = width - 16. - apply_width;
+    if can_move {
+        let mut placement = InterfaceControl::button(
+            panel.kind.group(),
+            if state.left {
+                "Move feature panel right"
+            } else {
+                "Move feature panel left"
+            },
+        );
+        placement.disabled = panel.busy;
+        let room = apply_x - 8. - cancel_width - 18.;
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "panel-side",
+            root,
+            camera,
+            placement,
+            node(10., height - 36., room.min(100.), 28.),
+            FeatureCommand::Control {
+                form_id: panel.form_id,
+                action: FeatureControl::SwitchSide,
+            },
+            theme,
+            &assets,
+        )?;
+    }
     let mut cancel =
         InterfaceControl::button(panel.kind.group(), format!("Cancel {}", panel.kind.label()));
     if let Some(caption) = translated::caption(world, "cancel") {
@@ -998,6 +1375,12 @@ fn synchronize_owned(
     Ok(())
 }
 
+impl From<FeatureCommand> for NativeCommand {
+    fn from(command: FeatureCommand) -> Self {
+        Self::Feature(command)
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn widget(
     world: &mut World,
@@ -1008,19 +1391,21 @@ fn widget(
     camera: Entity,
     mut control: InterfaceControl,
     mut node: Node,
-    command: FeatureCommand,
+    command: impl Into<NativeCommand>,
     theme: ViewportUiTheme,
     assets: &ViewportUiAssets,
 ) -> Result<(), String> {
+    let command = command.into();
     live.insert(key.into());
+    let wide_caption = matches!(node.width, Val::Px(w) if w >= 86.);
     node.border = UiRect::all(px(1.));
     node.border_radius = BorderRadius::all(px(4.));
     node.padding = UiRect::axes(px(7.), px(3.));
     if matches!(control.field, Field::Text { .. }) {
-        if let FeatureCommand::Control {
+        if let NativeCommand::Feature(FeatureCommand::Control {
             action: FeatureControl::Field(field),
             ..
-        } = command
+        }) = command
         {
             if field.dimension_kind().is_some() {
                 node.padding.right = px(22.);
@@ -1089,12 +1474,12 @@ fn widget(
                     .insert(bevy::ui::UiTransform::from_rotation(Rot2::PI));
             }
         }
-        bind_command(world, entity, NativeCommand::Feature(command.clone()))?;
+        bind_command(world, entity, command.clone())?;
         state.controls.insert(key.into(), (entity, command.clone()));
         entity
     };
     if state.controls[key].1 != command {
-        bind_command(world, entity, NativeCommand::Feature(command.clone()))?;
+        bind_command(world, entity, command.clone())?;
         state.controls.get_mut(key).unwrap().1 = command;
     }
     control.binding = world
@@ -1138,12 +1523,27 @@ fn widget(
         interface_shell::reference_button(world, entity);
         interface_shell::caption_weight(world, entity, FontWeight::NORMAL);
     }
-    let caption = if key == "close" {
+    let caption = if key == "try-rebuild" {
+        Some(if state.prior_scroll.is_some() {
+            "Hide trial"
+        } else {
+            "Try rebuild"
+        })
+    } else if matches!(key, "edit-help" | "position-help") {
+        Some("?")
+    } else if key == "close" {
         Some("")
     } else if key == "apply" {
         Some("OK")
     } else if key == "cancel" {
         Some("Cancel")
+    } else if key == "panel-side" {
+        Some(match (state.left, wide_caption) {
+            (true, true) => "Move right",
+            (false, true) => "Move left",
+            (true, false) => "→",
+            (false, false) => "←",
+        })
     } else if key == "scroll-up" {
         Some("↑")
     } else if key == "scroll-down" {
@@ -1166,7 +1566,16 @@ fn widget(
         interface_shell::primary_button(world, entity);
         interface_shell::caption_weight(world, entity, FontWeight::SEMIBOLD);
     }
-    if matches!(key, "apply" | "cancel") {
+    if matches!(
+        key,
+        "apply"
+            | "cancel"
+            | "panel-side"
+            | "try-rebuild"
+            | "edit-help"
+            | "position-help"
+            | "use-hole-plan"
+    ) {
         interface_shell::caption_size(world, entity, 12.);
         interface_shell::center_caption(world, entity);
     }
@@ -1401,6 +1810,15 @@ fn floating_distance(
         min_y,
         (canvas.y as f32 + canvas.height as f32 - 42.).max(min_y),
     );
+    let (x, y) = if state.left {
+        let start = (area.x + area.width) as f32 + 10.;
+        if start + frame_width + 8. > (canvas.x + canvas.width) as f32 {
+            return Ok(());
+        }
+        (start, min_y)
+    } else {
+        (x, y)
+    };
     let frame_key = "distance-overlay-frame";
     labels.insert(frame_key.into());
     let frame = *state
@@ -1501,9 +1919,38 @@ fn floating_distance(
     Ok(())
 }
 
+// Leave room for the extent label above Distance, Taper and Flip when
+// scrolled to the end of the compact extrusion form.
+fn field_pitch(kind: super::SolidFormKind) -> f32 {
+    if kind == super::SolidFormKind::Extrude {
+        37.
+    } else {
+        40.
+    }
+}
+
+fn location_lines(panel: &super::FeaturePanel, field: super::SolidField) -> Option<&[String; 3]> {
+    match field {
+        super::SolidField::HolePositionV(_) => panel.hole_location.as_ref(),
+        _ => None,
+    }
+}
+
+fn location_height(line: &str, inner: f32) -> f32 {
+    let cols = ((inner - 34.) / 7.).floor().max(12.) as usize;
+    18. * line.chars().count().div_ceil(cols) as f32
+}
+
 fn content_height(panel: &super::FeaturePanel, inner: f32) -> f32 {
+    height_before(panel, inner, None)
+}
+
+fn height_before(panel: &super::FeaturePanel, inner: f32, stop: Option<super::SolidField>) -> f32 {
     let mut height = 24. + panel.notes.iter().map(|s| note_height(s)).sum::<f32>();
     for row in panel.fields.iter().filter(|row| row.visible) {
+        if Some(row.field) == stop {
+            return height;
+        }
         if row.field.is_hole_position_action() {
             height += 40.;
             continue;
@@ -1546,14 +1993,17 @@ fn content_height(panel: &super::FeaturePanel, inner: f32) -> f32 {
             continue;
         }
         height += match row.value {
-            Field::Toggle(_) => 40.,
+            Field::Toggle(_) => field_pitch(panel.kind),
             Field::None => selection::height(panel, row, inner),
-            _ => 60.,
+            _ => field_pitch(panel.kind) + 20.,
         };
         if panel.choice_field == Some(row.field) {
             if let Field::Choice { options, .. } = &row.value {
                 height += options.len() as f32 * 30.;
             }
+        }
+        if let Some(lines) = location_lines(panel, row.field) {
+            height += lines.iter().map(|s| location_height(s, inner)).sum::<f32>() + 4.;
         }
         if visible_error(panel, row).is_some() {
             height += 42.;

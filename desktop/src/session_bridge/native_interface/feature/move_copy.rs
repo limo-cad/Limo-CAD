@@ -268,7 +268,8 @@ pub(super) fn preview(editor: &mut Editor, world: &mut World) -> Result<Viewport
     Ok(next)
 }
 pub(super) fn needs_refresh(editor: &Editor, world: &World) -> bool {
-    editor.form.kind() == SolidFormKind::MoveCopy
+    !editor.comparing()
+        && editor.form.kind() == SolidFormKind::MoveCopy
         && editor
             .move_view
             .as_ref()
@@ -427,7 +428,7 @@ pub(super) fn pointer(
         let Some(editor) = state
             .editor
             .as_mut()
-            .filter(|e| e.form.kind() == SolidFormKind::MoveCopy)
+            .filter(|e| !e.comparing() && e.form.kind() == SolidFormKind::MoveCopy)
         else {
             return Ok(false);
         };

@@ -163,6 +163,7 @@ impl Paint<'_> {
                     )
                     | Command::Inspect(
                         inspect::Action::Check
+                            | inspect::Action::MeasurePair(_)
                             | inspect::Action::Swept
                             | inspect::Action::Refine(_)
                             | inspect::Action::CreateContact
