@@ -456,6 +456,7 @@
       "linearDimension": "Linearmaß",
       "moreDimensions": "Weitere Maße",
       "noSheet": "Kein Blatt",
+      "singleView": "{name} · 1 Ansicht",
       "sheetStatus": "{name} · {count} Ansichten",
       "centerLineBetweenEdges": "Mittellinie zwischen Kanten"
     },

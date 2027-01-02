@@ -56,13 +56,31 @@ impl Coordinate {
             limited: limits.is_some(),
         }
     }
+    // Independent of Offset so either stop can rescue an invalid draft.
+    pub(crate) fn stops(&self, units: UnitSystem) -> Option<[f64; 3]> {
+        if !self.limited {
+            return None;
+        }
+        let min = self.values[1].evaluate(units, &[]).ok()?;
+        let max = self.values[2].evaluate(units, &[]).ok()?;
+        (min < max).then(|| [min, min.midpoint(max), max])
+    }
+
     fn value(&self, units: UnitSystem) -> Result<(f64, Option<JointLimitsDto>), String> {
-        let v = self.values[0].evaluate(units, &[])?;
+        let number = |i: usize, field: &str| {
+            self.values[i]
+                .evaluate(units, &[])
+                .map_err(|_| format!("Enter a number or expression for {field}."))
+        };
+        let v = number(0, "Offset")?;
         let limits = if self.limited {
-            let min = self.values[1].evaluate(units, &[])?;
-            let max = self.values[2].evaluate(units, &[])?;
-            if min > max || v < min || v > max {
-                return Err("Offset must lie between the minimum and maximum limits".into());
+            let min = number(1, "Minimum")?;
+            let max = number(2, "Maximum")?;
+            if min > max {
+                return Err("Set Minimum at or below Maximum.".into());
+            }
+            if v < min || v > max {
+                return Err("Bring Offset inside the limits or change the range.".into());
             }
             Some(JointLimitsDto { min, max })
         } else {
@@ -240,6 +258,27 @@ impl Form {
         }
         Ok(())
     }
+    pub(crate) fn try_stop(&mut self, axis: usize, position: usize) -> Result<(), String> {
+        let kind = match (self.kind, axis) {
+            (JointKindDto::Revolute, 0) => DimensionKind::Angle,
+            (JointKindDto::Slider, 1) => DimensionKind::Length,
+            _ => return Err("Choose a limited hinge or slide".into()),
+        };
+        let coord = &mut self.coordinates[axis];
+        let value = coord
+            .stops(self.units)
+            .and_then(|stops| stops.get(position).copied())
+            .ok_or("Set two different limits in increasing order")?;
+        // Keep a typed expression at either end. Re-converting its value
+        // through display units can put it just beyond the entered limit.
+        coord.values[0] = match position {
+            0 => coord.values[1].clone(),
+            2 => coord.values[2].clone(),
+            _ => MeasurementInput::new(kind, value, self.units),
+        };
+        Ok(())
+    }
+
     pub(crate) fn axes(&self) -> Vec<(usize, &'static str)> {
         use JointKindDto::*;
         let mut a = vec![];
@@ -305,8 +344,10 @@ impl Form {
             return Err("Joint connectors must belong to the same subassembly".into());
         }
         let mut v = [(0., None); 5];
-        for (i, _) in self.axes() {
-            v[i] = self.coordinates[i].value(self.units)?;
+        for (i, title) in self.axes() {
+            v[i] = self.coordinates[i]
+                .value(self.units)
+                .map_err(|why| format!("{title} · {why}"))?;
         }
         let pitch = if self.kind == JointKindDto::Screw {
             self.pitch.evaluate(self.units, &[])?

@@ -4,6 +4,7 @@ use crate::native_forms::joint::{self as form, Connector, Form};
 use crate::native_viewport::{
     NativePick, NativePickPurpose, ViewportPresentation, ViewportPreview,
 };
+use bevy::math::DVec3;
 use limo_cad_sketch::{AssemblySolutionDto, JointConnectorDto, OccurrenceId};
 pub(super) mod panel;
 #[cfg(test)]
@@ -16,6 +17,9 @@ pub(crate) enum Action {
     Clear,
     Ground(usize),
     Orientation,
+    CheckGap,
+    TryStop(usize, usize),
+    Jump,
     ChooseKind(usize),
     Apply,
     Cancel,
@@ -39,6 +43,8 @@ struct Editor {
     choice: bool,
     scroll: f32,
     max_scroll: f32,
+    offsets: f32,
+    gap: Option<Result<limo_cad_sketch::InterferencePairResultDto, String>>,
     error: Option<String>,
     original_view: ViewportPresentation,
     original_preview: Arc<ViewportPreview>,
@@ -86,18 +92,29 @@ fn markers(world: &mut World, e: &mut Editor, hover: Option<&Connector>) -> Resu
         .filter_map(|(i, c)| c.as_ref().map(|c| (i, c)))
         .chain(hover.map(|c| (2, c)))
     {
+        // A saved frame can predate a change to the supporting face.
+        // Keep the saved pick intact and omit broken references until repicked.
+        let frame = if i == 2 {
+            c.connector.frame
+        } else {
+            let Ok(live) = c
+                .connector
+                .resolved_on(native_viewport::interface_geometry(world).scene)
+            else {
+                continue;
+            };
+            live.frame
+        };
         let transform = native_viewport::interface_body_transform(
             world,
             c.connector.body_id.0,
             Some(c.occurrence.0),
         );
-        let origin =
-            transform.transform_point(Vec3::from_array(c.connector.frame.origin.map(|v| v as f32)));
-        let axis = (transform.rotation
-            * Vec3::from_array(c.connector.frame.primary_axis.map(|v| v as f32)))
-        .normalize_or_zero();
+        let origin = transform.transform_point(Vec3::from_array(frame.origin.map(|v| v as f32)));
+        let axis = (transform.rotation * Vec3::from_array(frame.primary_axis.map(|v| v as f32)))
+            .normalize_or_zero();
         let secondary = (transform.rotation
-            * Vec3::from_array(c.connector.frame.secondary_axis.map(|v| v as f32)))
+            * Vec3::from_array(frame.secondary_axis.map(|v| v as f32)))
         .normalize_or_zero();
         let color = match i {
             0 => [0.42, 0.56, 1., 1.],
@@ -159,6 +176,99 @@ fn with_picked_connector(mut result: Value, picked: Option<Value>) -> Value {
     }
     result
 }
+pub(crate) fn reading(x: f64) -> String {
+    if x != 0. && !(0.0001..1e6).contains(&x.abs()) {
+        format!("{x:.3e}")
+    } else {
+        format!("{x:.6}")
+            .trim_end_matches('0')
+            .trim_end_matches('.')
+            .to_string()
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct GapAxis {
+    pub name: &'static str,
+    pub low: f64,
+    pub high: f64,
+}
+
+// Describe one actual pair of closest points in assembly coordinates. Do not
+// label an oblique distance as the difference between two ruler readings.
+fn gap_axis(pair: &limo_cad_sketch::InterferencePairResultDto) -> Option<GapAxis> {
+    let gap = pair.minimum_clearance_mm;
+    if pair.interfering || pair.below_clearance || !gap.is_finite() || gap <= 0. {
+        return None;
+    }
+    let a = pair.closest_point_a;
+    let b = pair.closest_point_b;
+    let delta = DVec3::from_array(a) - DVec3::from_array(b);
+    let tolerance = gap * 1e-8;
+    if !delta.is_finite() || (delta.length() - gap).abs() > tolerance {
+        return None;
+    }
+    ["X", "Y", "Z"]
+        .into_iter()
+        .enumerate()
+        .find_map(|(i, name)| {
+            if (0..3).any(|k| k != i && delta[k].abs() > tolerance) {
+                return None;
+            }
+            let low = a[i].min(b[i]);
+            let high = a[i].max(b[i]);
+            (reading(low) != reading(high)).then_some(GapAxis { name, low, high })
+        })
+}
+
+fn check_gap(world: &mut World, e: &mut Editor) -> Result<Value, String> {
+    if let Some(error) = &e.error {
+        return Err(error.clone());
+    }
+    let (_, args) = e.form.request(&e.assembly)?;
+    let (id, owner, revision) = (e.id, e.owner.clone(), e.revision);
+    e.gap = None;
+    worker::enqueue_interference_review(
+        world,
+        owner.clone(),
+        revision,
+        worker::InterferenceInput::JointDraft(args.clone()),
+        |review| Ok((review, ())),
+        move |world, services, result| {
+            services
+                .bridge
+                .with_native_document_receipt(&services.engine, &owner, |current| {
+                    let mut state = world
+                        .get_resource_mut::<State>()
+                        .ok_or("Joint editor closed")?;
+                    let editor = state
+                        .editor
+                        .as_mut()
+                        .filter(|e| {
+                            e.id == id
+                                && e.owner == owner
+                                && e.revision == revision
+                                && current == revision
+                        })
+                        .ok_or("This joint changed. Check the new pose.")?;
+                    if editor.form.request(&editor.assembly)?.1 != args {
+                        return Err("The draft changed. Check again.".into());
+                    }
+                    let gap = result.and_then(|(review, ())| {
+                        services.engine.validate_interference_review(&review)?;
+                        let report = review.report();
+                        match report.pairs.as_slice() {
+                            [pair] if report.exact => Ok(*pair),
+                            _ => Err("No exact pair. Check the two connectors.".into()),
+                        }
+                    });
+                    editor.gap = Some(gap.clone());
+                    gap.map(|pair| json!({"joint_preview":true,"pair":pair}))
+                })
+        },
+    )
+}
+
 fn preview(
     world: &mut World,
     engine: &AppState,
@@ -167,6 +277,7 @@ fn preview(
     a: &AssemblyDocumentDto,
     picked: Option<Value>,
 ) -> Result<Value, String> {
+    e.gap = None;
     let (operation, args) = match e.form.request(a) {
         Ok(v) => v,
         Err(error) => {
@@ -301,6 +412,8 @@ pub(crate) fn reduce(
                 choice: false,
                 scroll: 0.,
                 max_scroll: 0.,
+                offsets: 0.,
+                gap: None,
                 error: None,
                 original_view: view.clone(),
                 original_preview: native_viewport::interface_preview_snapshot(world),
@@ -413,6 +526,17 @@ pub(crate) fn reduce(
                 e.form.kind = form::KINDS.get(*i).ok_or("Joint type unavailable")?.0;
                 e.choice = false;
             }
+            Action::Jump => {
+                e.choice = false;
+                e.scroll = if e.scroll >= e.offsets.min(e.max_scroll) - 2. {
+                    0.
+                } else {
+                    e.offsets.min(e.max_scroll)
+                };
+                update = false;
+            }
+            Action::TryStop(axis, position) => e.form.try_stop(*axis, *position)?,
+            Action::CheckGap => return check_gap(world, e),
             Action::Scroll(delta) => {
                 e.scroll = (e.scroll + *delta as f32).clamp(0., e.max_scroll);
                 update = false;
@@ -623,7 +747,7 @@ pub(crate) fn synchronize(
     let mut state = world.remove_resource::<State>().unwrap_or_default();
     let result = (|| {
         state.widgets.begin();
-        state.bounds = state.editor.as_ref().map(|_| bounds);
+        state.bounds = state.editor.as_ref().and(Some(bounds));
         if state
             .editor
             .as_ref()

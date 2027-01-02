@@ -504,6 +504,13 @@ pub struct DetachedSectionKernel;
 pub struct DetachedInterferenceKernel;
 #[cfg(not(feature = "native-occt"))]
 impl DetachedInterferenceKernel {
+    pub fn inspect_pair(
+        &self,
+        _pair: &[limo_cad_assembly::InstanceBodyPoseDto; 2],
+    ) -> Result<limo_cad_assembly::InterferencePairResultDto, String> {
+        Err("native OCCT support was not enabled at compile time".into())
+    }
+
     pub fn evaluate_motion(
         &self,
         _assembly: &limo_cad_sketch::AssemblyDocumentDto,

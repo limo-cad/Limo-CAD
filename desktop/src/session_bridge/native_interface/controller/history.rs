@@ -115,6 +115,14 @@ struct History {
     drag: Option<drag::Drag>,
     widgets: Widgets,
 }
+pub(super) fn snapshot<'a>(
+    world: &'a World,
+    receipt: &DocumentReceipt,
+) -> Option<(&'a FeatureTree, Option<u64>)> {
+    let state = world.get_resource::<History>()?;
+    let (current, tree) = state.snapshot.as_ref()?;
+    (current == receipt).then_some((tree, state.selected))
+}
 pub(super) fn modal(world: &World) -> Option<&'static str> {
     let state = world.get_resource::<History>()?;
     if state.rename.is_some() {

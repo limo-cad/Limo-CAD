@@ -48,6 +48,24 @@ pub(super) fn selected(e: &Editor, command: &Command) -> bool {
 pub(super) fn active(e: &Editor) -> bool {
     e.tool == Some(Tool::Technical(technical::Tool::Repair))
 }
+// Replacing a hole center with an endpoint on its rim changes the
+// measured quantity. Preserve the role of the saved reference.
+pub(super) fn wants_center(e: &Editor) -> bool {
+    active(e)
+        && e.repair
+            .references
+            .get(e.repair.reference)
+            .is_some_and(|r| {
+                r.kind == Kind::Anchor
+                    && e.repair
+                        .source
+                        .pointer(&r.path)
+                        .is_some_and(|a| a["circle_center"] == true)
+            })
+}
+pub(super) fn repairing_ordinate(e: &Editor) -> bool {
+    e.repair.source["kind"] == "ordinate_dimension"
+}
 pub(super) fn allows(e: &Editor, kind: Kind) -> bool {
     !active(e)
         || e.repair
@@ -362,6 +380,9 @@ pub(super) fn pick(e: &mut Editor, command: &Command) -> Result<(), String> {
     let (view_id, kind, value) = match command {
         Command::Anchor(i) => {
             let t = e.targets.get(*i).ok_or("Anchor changed")?;
+            if t.reference.circle_center != wants_center(e) {
+                return Err("Choose a point of the same kind as the saved reference.".into());
+            }
             (t.view_id, Kind::Anchor, json!(t.reference))
         }
         Command::Circle(i) => {

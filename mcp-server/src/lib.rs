@@ -14800,19 +14800,35 @@ mod tests {
         ))
         .unwrap();
         let before = server.call_tool("cad_project_model", json!({})).unwrap();
-        let args = json!({"study_id":1,"sample_rate_hz":10,"clearance_threshold_mm":5.,"stop_at_first":true});
+        // Two stationary 10 mm boxes separated by 4 mm. A clearance warning
+        // does not imply overlapping material.
+        let args = json!({"study_id":1,"sample_rate_hz":10.0,"clearance_threshold_mm":5.,"stop_at_first":true});
         let report = server
             .call_tool("assembly_swept_collision_check", args.clone())
             .unwrap();
         assert_eq!(report["exact"], true);
+        assert_eq!(report["request"], args);
         assert_eq!(report["sample_count"], 1);
         assert_eq!(report["events"].as_array().unwrap().len(), 1);
+        let pair = &report["first_flag"]["pair"];
+        assert!((pair["minimum_clearance_mm"].as_f64().unwrap() - 4.).abs() < 1e-6);
+        assert_eq!(pair["interfering"], false);
+        assert_eq!(pair["below_clearance"], true);
         assert_eq!(
             server
                 .call_tool("assembly_swept_collision_check", args)
                 .unwrap(),
             report
         );
+        let clear = server
+            .call_tool(
+                "assembly_swept_collision_check",
+                json!({"study_id":1,"sample_rate_hz":20.0,"clearance_threshold_mm":3.}),
+            )
+            .unwrap();
+        assert_eq!(clear["request"]["stop_at_first"], false);
+        assert_eq!(clear["sample_count"], 3);
+        assert_eq!(clear["events"], json!([]));
         assert_eq!(
             server.call_tool("cad_project_model", json!({})).unwrap(),
             before

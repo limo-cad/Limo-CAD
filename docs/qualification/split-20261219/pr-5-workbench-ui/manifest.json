@@ -1,0 +1,12 @@
+{
+  "kind":"Windows walkthrough from combined development builds",
+  "source_snapshot":"fcecabf1c868d3357310792f5125f50eb7678a7e",
+  "scope":"The original PNGs document the interaction. Replay on this layer to verify integration. Later controls can be visible.",
+  "gif":"walkthrough.gif",
+  "video":"walkthrough.mp4",
+  "frames":[
+    {"still":"01.png","caption":"Compare the two motion paths","source":"stage-1797458424-27260-BellCrank/two.png","seconds":4,"git_blob":"dbd589d0a7c63ee5bfd82ea1aad25e95686e2bfd"},
+    {"still":"02.png","caption":"Inspect the conflicting pose","source":"stage-1797458424-27260-BellCrank/clash.png","seconds":4,"git_blob":"8d30698ae0d197491e10dd67bc05bad11c725564"},
+    {"still":"03.png","caption":"Review a point between samples","source":"stage-1797458424-27260-BellCrank/fine.png","seconds":4,"git_blob":"4e7bdff356e9bce3574cc95a61f021359562fa3b"}
+  ]
+}

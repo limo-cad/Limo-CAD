@@ -133,7 +133,11 @@ pub(super) fn paint(
             .targets
             .iter()
             .enumerate()
-            .filter(|(_, target)| transform.pick(transform.to_screen(target.paper)).is_some())
+            .filter(|(_, target)| {
+                (e.tool != Some(Tool::Ordinate)
+                    || e.series.shown(target.view_id, &target.reference))
+                    && transform.pick(transform.to_screen(target.paper)).is_some()
+            })
             .map(|(index, _)| index)
             .collect();
         if visible.len() > 4096 {
@@ -142,7 +146,17 @@ pub(super) fn paint(
             for index in visible {
                 let target_data = &e.targets[index];
                 let key = format!("drawing-anchor-{index}");
-                let radius = (1.15 * transform.scale).max(3.);
+                let center = (e.tool == Some(Tool::Ordinate) || super::repair::wants_center(e))
+                    && target_data.reference.circle_center;
+                let isolated =
+                    e.tool == Some(Tool::Ordinate) && e.series.filter != super::series::Points::All;
+                let radius = (1.15 * transform.scale).max(if isolated {
+                    6.
+                } else if center {
+                    4.
+                } else {
+                    3.
+                });
                 let selected = super::repair::selected(e, &Command::Anchor(index))
                     || e.angular
                         .selected(target_data.view_id, &target_data.reference)
@@ -160,11 +174,19 @@ pub(super) fn paint(
                     });
                 let mut control = InterfaceControl::button(
                     "drawing/anchors",
-                    format!("View {} anchor {}", target_data.view_id, index + 1),
+                    if center {
+                        format!("View {} circle center {}", target_data.view_id, index + 1)
+                    } else {
+                        format!("View {} anchor {}", target_data.view_id, index + 1)
+                    },
                 );
                 control.selected = Some(selected);
                 let bounds = Node {
-                    border_radius: BorderRadius::all(percent(50.)),
+                    border_radius: if center {
+                        BorderRadius::ZERO
+                    } else {
+                        BorderRadius::all(percent(50.))
+                    },
                     ..rect(
                         (target_data.paper[0] * transform.scale - radius) as f32,
                         (target_data.paper[1] * transform.scale - radius) as f32,
@@ -335,6 +357,19 @@ pub(super) fn paint(
         theme.panel,
         44,
     );
+    let broken = e.tool.is_none()
+        && e.selected
+            .is_some_and(|id| state.unresolved().contains(&id));
+    let points = if broken { None } else { e.ordinate(state) };
+    if let Some(reading) = points.as_ref().filter(|_| e.reading_points) {
+        return super::ordinate::read_panel(world, camera, e, width, bottom, reading);
+    }
+    e.reading_points = false;
+    let limits = if broken { None } else { e.radial_limits(state) };
+    if let Some(bands) = limits.as_ref().filter(|_| e.trying_size) {
+        return super::trial::paint(world, camera, e, width, bottom, bands);
+    }
+    e.trying_size = false;
     let title = match e.tool {
         Some(Tool::Technical(t)) => t.label(),
         Some(Tool::Note) => "Place note",
@@ -380,24 +415,121 @@ pub(super) fn paint(
             _ => "Edit annotation",
         },
     };
+    // The same published frame owns the annotation marks and the sheet text.
+    // Do not reconstruct a dimension from zoomed pixels, a saved fallback
+    // radius, or unsaved field values.
+    let reading = if e.tool.is_none() {
+        use limo_cad_sketch::DrawingAnnotationDto::*;
+        e.draft.as_ref().and_then(|draft| {
+            let note = draft.annotation();
+            if !matches!(
+                note,
+                RadialDimension { .. }
+                    | LinearDimension { .. }
+                    | LineDimension { .. }
+                    | PointLineDimension { .. }
+                    | AngularDimension { .. }
+                    | OrdinateDimension { .. }
+                    | ArcLengthDimension { .. }
+                    | JoggedRadiusDimension { .. }
+            ) {
+                return None;
+            }
+            let selected = e.selected?;
+            let mark = drawing_paper::annotation_marks(state)
+                .iter()
+                .find(|m| m.id == selected)?;
+            let label = state.paper_labels.get(mark.label_index)?;
+            if label.text.chars().count() > 32 {
+                return Some("Long dimension · Zoom in to read".to_owned());
+            }
+            Some(format!("On sheet   {}", label.text))
+        })
+    } else {
+        None
+    };
+    let heading = if broken {
+        "Missing reference"
+    } else {
+        reading.as_deref().unwrap_or(title)
+    };
+    let two_lines = reading.is_some() && heading.chars().count() > 25;
     e.widgets.text(
         world,
         camera,
         "annotation-title",
-        rect(12., 121., width - 24., 20.),
-        title,
-        12.,
+        rect(12., if two_lines { 114. } else { 120. }, width - 24., 33.),
+        heading,
+        if two_lines {
+            11.
+        } else if reading.is_some() {
+            14.
+        } else {
+            12.
+        },
         45,
     );
-    button(
-        (world, camera, e),
-        "annotation-back",
-        "Sheet setup",
-        Command::Cancel,
-        rect(10., 148., width - 20., 28.),
-        false,
-    )?;
-    if e.tool.is_some_and(|tool| tool != Tool::Note) {
+    let half = (width - 26.) / 2.;
+    if broken {
+        let dirty = e.dirty();
+        let link = button(
+            (world, camera, e),
+            "annotation-review-links",
+            "Review links",
+            Command::Tool(Tool::Technical(super::technical::Tool::Repair)),
+            rect(10., 148., half, 28.),
+            dirty,
+        )?;
+        if !dirty {
+            interface_shell::primary_button(world, link);
+        }
+    } else if points.is_some() {
+        button(
+            (world, camera, e),
+            "annotation-points",
+            "Read points",
+            Command::ReadPoints,
+            rect(10., 148., half, 28.),
+            false,
+        )?;
+    }
+    if limits.is_some() {
+        button(
+            (world, camera, e),
+            "annotation-try-size",
+            "Try size",
+            Command::TrySize,
+            rect(10., 148., half, 28.),
+            false,
+        )?;
+    }
+    if limits.as_ref().is_some_and(|l| l.adjustment.is_some()) {
+        let keep = button(
+            (world, camera, e),
+            "annotation-keep-limits",
+            "Keep limits",
+            Command::KeepLimits,
+            rect(width / 2. + 3., 148., half, 28.),
+            false,
+        )?;
+        interface_shell::primary_button(world, keep);
+    } else {
+        let back = if broken || limits.is_some() || points.is_some() || super::repair::active(e) {
+            rect(16. + half, 148., half, 28.)
+        } else {
+            rect(10., 148., width - 20., 28.)
+        };
+        button(
+            (world, camera, e),
+            "annotation-back",
+            "Sheet setup",
+            Command::Cancel,
+            back,
+            false,
+        )?;
+    }
+    let repairing = super::repair::active(e);
+    if e.tool.is_some_and(|tool| tool != Tool::Note) && !repairing {
         let message = match e.tool {
             Some(Tool::Technical(t)) => t.instruction(&e.technical),
             Some(Tool::HoleNote) => "Choose a complete circular hole edge, then edit its callout. Drag the saved label to move its leader.",
@@ -421,16 +553,20 @@ pub(super) fn paint(
                 _ => "Choose the third projected endpoint in the same view.",
             },
             Some(Tool::Ordinate) if e.series.picks.is_empty() => {
-                "Choose the datum origin on a projected endpoint."
+                "Choose zero. Dots mark ends. Squares mark circle centers. Use the filters to separate close points."
             }
-            Some(Tool::Ordinate) => "Choose the measured endpoint in the same view.",
+            Some(Tool::Ordinate) => "Pick in this view. Use Centers for a hole’s square or Ends for a dot on its rim.",
             Some(Tool::Angular) => match e.angular.picks.len() {
                 0 => "Choose the angular vertex on a projected endpoint.",
                 1 => "Choose an endpoint on the first angular ray.",
                 _ => "Choose an endpoint on the second angular ray in the same view.",
             },
             Some(Tool::Radial(limo_cad_sketch::DrawingRadialDimensionMode::Diameter)) => {
-                "Choose a closed circular edge on the paper."
+                if e.circles.is_empty() {
+                    "No full circle available yet. Wait for the view, or try a view looking straight into the hole."
+                } else {
+                    "Pick the highlighted rim, away from the center. Diameter gives the full width. Use Radius for half."
+                }
             }
             _ => "Choose a circular edge or open arc on the paper.",
         };
@@ -444,15 +580,51 @@ pub(super) fn paint(
             45,
         );
     }
-    let mut y = if e.tool.is_some_and(|tool| tool != Tool::Note) {
+    let mut y = if e.tool.is_some_and(|tool| tool != Tool::Note) && !repairing {
         285.
     } else {
         188.
     };
+    if e.tool == Some(Tool::Ordinate) {
+        use super::series::Points;
+        let part = (width - 32.) / 3.;
+        for (i, (key, label, kind)) in [
+            ("all", "All", Points::All),
+            ("centers", "Centers", Points::Centers),
+            ("ends", "Ends", Points::Ends),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut control = InterfaceControl::button("drawing/annotation", label);
+            control.selected = Some(e.series.filter == kind);
+            e.widgets.button(
+                world,
+                camera,
+                &format!("ordinate-{key}"),
+                control,
+                Some(label),
+                native(e.serial, Command::Points(kind)),
+                rect(10. + i as f32 * (part + 6.), 245., part, 30.),
+                None,
+                46,
+            )?;
+        }
+        let unset = e.series.picks.is_empty();
+        button(
+            (world, camera, e),
+            "ordinate-reset",
+            "Choose a new zero",
+            Command::Reset,
+            rect(10., 281., width - 20., 30.),
+            unset,
+        )?;
+        y = 317.;
+    }
     if matches!(e.tool, Some(Tool::Technical(_))) {
         {
             let reset_caption = if super::repair::active(e) {
-                "Reset replacement"
+                "Reset pick"
             } else {
                 "Reset picks"
             };
@@ -461,14 +633,20 @@ pub(super) fn paint(
                 "annotation-reset-picks",
                 reset_caption,
                 Command::Reset,
-                rect(10., y, width - 20., 28.),
+                if repairing {
+                    rect(10., 148., half, 28.)
+                } else {
+                    rect(10., y, width - 20., 28.)
+                },
                 false,
             )
         }?;
-        y += 34.;
+        if !repairing {
+            y += 34.;
+        }
     }
     if super::repair::active(e) {
-        y = super::repair::paint(world, camera, e, width, y)?;
+        y = super::repair::paint(world, camera, e, width, y, state)?;
     }
     if let Some(
         annotation @ limo_cad_sketch::DrawingAnnotationDto::HoleNote {
@@ -713,12 +891,37 @@ pub(super) fn paint(
     }
     let message = if !e.message.is_empty() {
         &e.message
+    } else if let Some(limits) = &limits {
+        &limits.summary
+    } else if repairing {
+        if e.repair.pending.is_some() {
+            "Use Reset pick to discard the proposal."
+        } else {
+            "Sheet setup shows all views again."
+        }
     } else if e.dirty() {
-        "Apply or reset before editing another item"
+        if let Some(hint) = super::fields::radial_tolerance_hint(&e.fields) {
+            hint
+        } else if reading.is_some() {
+            "Apply to change the sheet label or Reset to go back."
+        } else {
+            "Apply or reset before editing another item"
+        }
     } else if e.tool == Some(Tool::Note) {
         "Click the paper or enter a paper position, then Place note."
     } else if e.straight.active() && !e.straight.valid() {
         "Choose geometry with a nonzero projected dimension."
+    } else if broken {
+        if matches!(
+            e.draft.as_ref().map(|d| d.annotation()),
+            Some(limo_cad_sketch::DrawingAnnotationDto::OrdinateDimension { .. })
+        ) {
+            "Check Origin and Target. Repair one at a time until the label returns."
+        } else {
+            "Review links to replace the missing reference before export."
+        }
+    } else if let Some(points) = points {
+        points.target_hint()
     } else if e.selected.is_some() {
         "Drag the annotation on paper to move it."
     } else {

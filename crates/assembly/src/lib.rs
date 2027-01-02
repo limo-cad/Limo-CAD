@@ -2756,6 +2756,28 @@ pub struct SweptCollisionRequestDto {
     pub stop_at_first: bool,
 }
 
+impl SweptCollisionRequestDto {
+    /// Bound both samplers before converting to integers. Include both endpoints.
+    pub fn sampling(&self, document: &AssemblyDocumentDto) -> Result<(u32, f64), String> {
+        if !self.sample_rate_hz.is_finite() || !(1. ..=240.).contains(&self.sample_rate_hz) {
+            return Err("swept collision sample rate must be between 1 and 240 Hz".into());
+        }
+        if !self.clearance_threshold_mm.is_finite() || self.clearance_threshold_mm < 0. {
+            return Err("swept collision clearance must be finite and non-negative".into());
+        }
+        let study = document
+            .motion_studies
+            .iter()
+            .find(|s| s.id == self.study_id)
+            .ok_or_else(|| format!("motion study {} does not exist", self.study_id.0))?;
+        let steps = (study.duration_seconds * self.sample_rate_hz).ceil();
+        if !steps.is_finite() || !(0. ..=100_000.).contains(&steps) {
+            return Err("swept collision study exceeds 100,001 samples".into());
+        }
+        Ok((steps as u32 + 1, study.duration_seconds))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct SweptCollisionEventDto {
     pub occurrence_a: OccurrenceId,
@@ -2764,12 +2786,107 @@ pub struct SweptCollisionEventDto {
     pub body_b: BodyId,
     pub first_time_seconds: f64,
     pub last_time_seconds: f64,
+    /// First sample with the largest interfering volume, otherwise the
+    /// smallest measured gap. Earlier saved reports have no time for it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extreme_time_seconds: Option<f64>,
     pub minimum_clearance_mm: f64,
     pub maximum_overlap_volume_mm3: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub runs: Option<SweptRunsDto>,
+}
+
+/// A run counts only adjacent flagged samples for one placed body pair.
+/// Its span is between observations. It cannot establish continuous contact.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct SweptRunsDto {
+    pub run_count: u32,
+    pub longest_start_seconds: f64,
+    pub longest_end_seconds: f64,
+}
+
+/// Track each pair independently even when a different pair flags in between.
+pub struct SweptEvent {
+    pub result: SweptCollisionEventDto,
+    last_index: u32,
+    run_start: f64,
+}
+
+impl SweptEvent {
+    pub fn first(pair: &InterferencePairResultDto, index: u32, time: f64) -> Self {
+        Self {
+            last_index: index,
+            run_start: time,
+            result: SweptCollisionEventDto {
+                occurrence_a: pair.occurrence_a,
+                body_a: pair.body_a,
+                occurrence_b: pair.occurrence_b,
+                body_b: pair.body_b,
+                first_time_seconds: time,
+                last_time_seconds: time,
+                extreme_time_seconds: Some(time),
+                minimum_clearance_mm: pair.minimum_clearance_mm,
+                maximum_overlap_volume_mm3: pair.overlap_volume_mm3,
+                runs: Some(SweptRunsDto {
+                    run_count: 1,
+                    longest_start_seconds: time,
+                    longest_end_seconds: time,
+                }),
+            },
+        }
+    }
+
+    pub fn record(&mut self, pair: &InterferencePairResultDto, index: u32, time: f64) {
+        let event = &mut self.result;
+        event.last_time_seconds = time;
+        // Match the exact interference threshold. A touch cannot
+        // displace the worst overlap. Keep the first pose on a tie.
+        let peak = pair.overlap_volume_mm3 > 1e-7
+            && pair.overlap_volume_mm3 > event.maximum_overlap_volume_mm3;
+        let narrower = event.maximum_overlap_volume_mm3 <= 1e-7
+            && pair.minimum_clearance_mm < event.minimum_clearance_mm;
+        if peak || narrower {
+            event.extreme_time_seconds = Some(time);
+        }
+        event.minimum_clearance_mm = event.minimum_clearance_mm.min(pair.minimum_clearance_mm);
+        event.maximum_overlap_volume_mm3 = event
+            .maximum_overlap_volume_mm3
+            .max(pair.overlap_volume_mm3);
+        if let Some(runs) = &mut event.runs {
+            if index > self.last_index + 1 {
+                self.run_start = time;
+                runs.run_count += 1;
+            }
+            // The sample at the end of the study can be a partial time step.
+            if time - self.run_start > runs.longest_end_seconds - runs.longest_start_seconds + 1e-12
+            {
+                runs.longest_start_seconds = self.run_start;
+                runs.longest_end_seconds = time;
+            }
+        }
+        self.last_index = index;
+    }
+}
+
+/// A single placed pair at one sampled pose, distinct from a sweep's extrema.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct SweptPairSampleDto {
+    pub time_seconds: f64,
+    pub pair: InterferencePairResultDto,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SweptCollisionReportDto {
+    /// Effective settings, including defaults. Older reports lack this field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request: Option<SweptCollisionRequestDto>,
+    /// One earliest flagged pair. Tied events remain in the full event list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_flag: Option<SweptPairSampleDto>,
+    /// The same two bodies at the immediately preceding sample, when available.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_sample: Option<SweptPairSampleDto>,
+    /// Describes the geometry checked at each sample, including on early exit.
     pub exact: bool,
     pub sample_count: u32,
     pub events: Vec<SweptCollisionEventDto>,
@@ -5032,6 +5149,14 @@ fn validate_connector_frame(frame: JointFrameDto, label: &str) -> Result<(), Str
     Ok(())
 }
 
+impl JointConnectorDto {
+    /// Resolve the saved pick on the current solid, with the same topology
+    /// checks and face-relative offsets used by the assembly solver.
+    pub fn resolved_on(&self, scene: &SolidSceneDto) -> Result<Self, String> {
+        canonical_connector_against_scene(self, scene)
+    }
+}
+
 fn canonical_connector_against_scene(
     connector: &JointConnectorDto,
     scene: &SolidSceneDto,
@@ -5356,7 +5481,7 @@ mod tests {
     }
 
     #[test]
-    fn motion_path_rejects_huge_durations_before_integer_conversion() {
+    fn motion_sampling_rejects_huge_durations_before_integer_conversion() {
         let mut document = AssemblyDocumentDto::default();
         let study = document
             .create_motion_study(CreateMotionStudyRequestDto {
@@ -5375,6 +5500,13 @@ mod tests {
             )
             .unwrap_err();
         assert!(error.contains("100,001"), "{error}");
+        let sweep = SweptCollisionRequestDto {
+            study_id: study.id,
+            sample_rate_hz: 60.,
+            clearance_threshold_mm: 0.,
+            stop_at_first: false,
+        };
+        assert!(sweep.sampling(&document).unwrap_err().contains("100,001"));
     }
     use limo_cad_core::{FeatureId, PlaneBasis};
     use limo_cad_solid::{BodyDto, CircularCurveDto, EdgeDto, MeshDto, Point3Dto};

@@ -31,6 +31,14 @@ pub(crate) enum Command {
     RepairRecord,
     RepairReference,
     Apply,
+    KeepLimits,
+    TrySize,
+    Points(series::Points),
+    ReadPoints,
+    TrialDiameter(super::trial::Kind),
+    TryMate(super::trial::Kind),
+    ReversePoints,
+    TryExample,
     Reset,
     Delete,
     Select(u64),
@@ -72,6 +80,10 @@ pub(super) struct Editor {
     pub pending_selected: Option<u64>,
     pub draft: Option<Draft>,
     pub fields: Vec<Field>,
+    pub trying_size: bool,
+    pub reading_points: bool,
+    pub reversed: bool,
+    pub trial: super::trial::Trial,
     pub tool: Option<Tool>,
     pub pair: LinearPlacement,
     pub angular: angular::Placement,
@@ -101,6 +113,8 @@ pub(super) struct Editor {
 }
 impl Editor {
     fn inactive(&mut self, owner: &DocumentContext) {
+        self.trying_size = false;
+        self.trial = Default::default();
         if self
             .stamp
             .as_ref()
@@ -126,6 +140,16 @@ impl Editor {
         }
         self.stamp = None;
     }
+    pub(super) fn radial_limits(&self, state: &Workbench) -> Option<fields::limits::Limits> {
+        let selected = self.selected?;
+        let rim = drawing_paper::annotation_marks(state)
+            .iter()
+            .find(|m| m.id == selected)?
+            .radial?;
+        let units = state.paper_key.as_ref()?.2;
+        fields::limits::compare(&self.fields, rim.model_radius, units)
+    }
+
     pub fn dirty(&self) -> bool {
         self.repair.pending.is_some()
             || ((self.draft.is_some() || self.tool == Some(Tool::Note))
@@ -141,7 +165,10 @@ impl Editor {
             },
         )?;
         self.repair = repair::State::default();
+        self.trying_size = false;
+        self.trial = Default::default();
         self.fields = fields::from_annotation(draft.annotation());
+        self.reading_points = false;
         self.draft = Some(draft);
         self.selected = Some(id);
         self.tool = None;
@@ -159,6 +186,9 @@ impl Editor {
         Ok(())
     }
     pub fn clear(&mut self) {
+        self.reading_points = false;
+        self.trying_size = false;
+        self.trial = Default::default();
         self.draft = None;
         self.repair = repair::State::default();
         self.fields.clear();
@@ -454,8 +484,9 @@ pub(in super::super) fn synchronize(
                                 paper: drawing_paper::paper_point(view, a.point, projection),
                             });
                         }
-                        if e.tool == Some(Tool::Linear) {
-                            for a in anchors::circles(view, projection, direction, false)? {
+                        if matches!(e.tool, Some(Tool::Linear | Tool::Ordinate)) {
+                            let closed_only = e.tool == Some(Tool::Ordinate);
+                            for a in anchors::circles(view, projection, direction, closed_only)? {
                                 e.targets.push(Target {
                                     view_id: view.id,
                                     reference: anchors::circle_ref(a, projection),
@@ -768,6 +799,20 @@ pub(in super::super) fn reduce(
             handle.invalidate_presentation();
             return Ok(json!({"updated":true}));
         }
+        if let Command::TrialDiameter(kind) = command {
+            if !e.trying_size
+                || *kind != e.trial.kind
+                || e.radial_limits(world.resource::<Workbench>()).is_none()
+            {
+                return Err("Check the current dimension first".into());
+            }
+            if let limo_cad_interface::ControlInput::SetValue(value) = &action.control.input {
+                e.trial.set(value.clone());
+                e.message.clear();
+                return Ok(json!({"changed":true}));
+            }
+            return Ok(json!({"handled":true}));
+        }
         if let Command::Field(id) = command {
             let bom_input = if *id == fields::Id::Technical("/bom_item_id") {
                 let current = e
@@ -845,7 +890,8 @@ pub(in super::super) fn reduce(
                 e.tool = Some(*tool);
                 if repair::active(&e) {
                     let options = repair::options(&e.document, stamp.sheet_id);
-                    let selected = previous.map(|id| format!("annotation:{id}"));
+                    let unresolved = world.resource::<Workbench>().unresolved().first().copied();
+                    let selected = previous.or(unresolved).map(|id| format!("annotation:{id}"));
                     if let Some(key) = selected
                         .filter(|k| options.iter().any(|o| &o.value == k))
                         .or_else(|| options.first().map(|o| o.value.clone()))
@@ -1039,6 +1085,74 @@ pub(in super::super) fn reduce(
                     }
                 }
             }
+            Command::Points(filter) => {
+                if e.tool != Some(Tool::Ordinate) {
+                    return Err("Choose Ordinate first.".into());
+                }
+                e.series.filter = *filter;
+            }
+            Command::ReadPoints => {
+                if !e.reading_points && e.ordinate(world.resource::<Workbench>()).is_none() {
+                    return Err("Select a resolved ordinate on this sheet.".into());
+                }
+                e.reading_points = !e.reading_points;
+                e.reversed = false;
+            }
+            Command::ReversePoints => {
+                if !e.reading_points || e.ordinate(world.resource::<Workbench>()).is_none() {
+                    return Err("Open Read points first.".into());
+                }
+                e.reversed = !e.reversed;
+            }
+            Command::TrySize => {
+                if !e.trying_size && e.radial_limits(world.resource::<Workbench>()).is_none() {
+                    return Err("The dimension changed. Reopen its label.".into());
+                }
+                e.trying_size = !e.trying_size;
+                e.trial.kind = super::trial::Kind::Reading;
+            }
+            Command::TryMate(kind) => {
+                if !e.trying_size || e.radial_limits(world.resource::<Workbench>()).is_none() {
+                    return Err("Open Try size on the current label first".into());
+                }
+                e.trial.kind = *kind;
+                e.message.clear();
+            }
+            Command::TryExample if e.trying_size => {
+                let limits = e
+                    .radial_limits(world.resource::<Workbench>())
+                    .ok_or("Check the current dimension first")?;
+                let n = match e.trial.kind {
+                    super::trial::Kind::Reading => limits.example(),
+                    super::trial::Kind::Pin => limits.ranges[0][0],
+                    super::trial::Kind::Cover => limits.ranges[0][1],
+                };
+                e.trial.set(n.to_string());
+            }
+            Command::TryExample | Command::TrialDiameter(_) => {
+                return Err("Open Try size first".into())
+            }
+            Command::KeepLimits => {
+                let adjustment = e
+                    .radial_limits(world.resource::<Workbench>())
+                    .and_then(|l| l.adjustment)
+                    .ok_or("The dimension changed. Check the draft limits again.")?;
+                // Keep limits goes away. Return to the choice that prompted it,
+                // or the page control if that field is now off screen.
+                if let Some(target) = ["annotation-field-Mode", "annotation-fields-prev"]
+                    .iter()
+                    .filter_map(|key| e.widgets.entity(key))
+                    .filter_map(|entity| {
+                        handle
+                            .resolve_retained(limo_cad_interface::ControlKey(entity.to_bits()))
+                            .ok()
+                    })
+                    .find(|target| target.context == stamp.owner)
+                {
+                    handle.prepare_activation(&target)?;
+                }
+                adjustment.stage(&mut e.fields);
+            }
             Command::Reset => {
                 if let Some(id) = e.selected {
                     e.select(id)?;
@@ -1047,6 +1161,8 @@ pub(in super::super) fn reduce(
                         .ok_or("Open drawing paper")?
                         .sheet_mm;
                     e.fields = fields::note_creation(size.map(|n| n * 0.5));
+                } else if e.tool == Some(Tool::Ordinate) {
+                    e.series.cancel();
                 } else if e.tool == Some(Tool::Linear) {
                     e.straight.cancel();
                     e.pair.cancel();
