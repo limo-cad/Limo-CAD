@@ -1,16 +1,50 @@
 # CI performance without reducing coverage
 
+## Draft feedback and native qualification
+
+Drafts keep both required checks, source security scans, knowledge validation,
+repository contracts, WASM and the path-filtered Linux workspace tests.
+Repository contracts and WASM run in separate workflows so either can be
+retried independently.
+
+Marking a PR ready for review starts the applicable MCP, native host, native
+visual and desktop package jobs. They also run on subsequent matching updates.
+Converting back to draft cancels superseded PR work. Use **Run workflow** on
+the branch for early native evidence. A skipped job supplies no qualification
+evidence. Check the applicable full results before merging.
+
 ## Cheap checks before packages
 
-Desktop packages classifies paths and runs the reusable Version guard before
-starting platform jobs. Each platform job qualifies its checked OCCT SDK before
-compiling and staging packages. These gates apply to PR, tag and manual runs.
-Packaged viewport, stdio, signing and portability checks remain in place.
+Desktop packages checks both embedded catalogs once per run, including drafts.
+PRs and main can reuse the pinned source files keyed by the manifests and
+catalogs. Every hit regenerates and compares both catalogs, including source
+hashes. Cache misses, tags and manual runs fetch and verify the sources. The
+standalone **Embedded catalogs** workflow also checks upstream availability
+weekly, independently of PRs.
+
+Every platform waits for catalog verification, path classification and the
+reusable Version guard. Each qualifies its OCCT SDK before compiling and
+staging packages. Packaged viewport, stdio, signing and portability checks
+remain in place.
 
 Version guard includes the caller workflow in its concurrency key, so its
 standalone required PR check and Desktop packages' preflight cannot cancel each
 other. The required check names in [branch protection](branch-protection.md) stay
 unchanged. The independent Rust interface workflow runs CI helper/contract tests.
+
+## Fresh pushes to an open PR
+
+When a push triggers a new run, GitHub Actions replaces pending work and
+cancels active work in the same [concurrency group](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+Desktop packages, MCP server, native visual and native host tests each use a
+separate group per PR. CodeQL separates languages so Rust and C++ can run together.
+Each PR in a stack still gets its own checks. A push that does not match a
+workflow's path filters does not start a replacement run for that workflow.
+
+Cancelling a cold build before it saves a verified SDK can make the next run
+rebuild that SDK. The default-branch Windows cache warmer runs independently.
+The new revision still has to pass its own checks. PR updates cannot interrupt
+main, tag, scheduled or manually dispatched builds.
 
 ## Compiled dependencies for Windows and macOS packages
 
@@ -30,8 +64,7 @@ building. Packages are staged, signed and verified by the existing steps.
 New caches are saved only after the whole packaging job succeeds. This avoids
 publishing an incomplete archive under the final immutable key when SDK setup
 or compilation fails; an exact cache hit cannot be enriched by a later run.
-SDK verification, package tests, release gates, triggers and the policy that
-lets SDK owners finish are unchanged.
+SDK verification, package tests, release gates and triggers are unchanged.
 
 The first compatible build populates the cache. Later updates to the same PR can
 reuse it; sibling PRs cannot read each other's merge-ref caches. After merge,
