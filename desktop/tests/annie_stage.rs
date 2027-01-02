@@ -311,13 +311,12 @@ impl Trial {
     }
     fn control(&mut self, labels: &[&str], role: Option<&str>) -> Option<Value> {
         let s = self.ui("inspect", json!({}));
-        controls_in(&s["ui"])
-            .find(|c| {
-                c["disabled"] != true
-                    && role.is_none_or(|r| c["role"] == r)
-                    && labels.contains(&c["label"].as_str().unwrap_or(""))
-            })
-            .map(|c| c["id"].clone())
+        let control = controls_in(&s["ui"]).find(|c| {
+            c["disabled"] != true
+                && role.is_none_or(|r| c["role"] == r)
+                && labels.contains(&c["label"].as_str().unwrap_or(""))
+        })?;
+        Some(control["id"].clone())
     }
     fn mount(&mut self, u: f64, diameter: f64, change_diameter: bool) {
         self.open_feature("Hole1");
